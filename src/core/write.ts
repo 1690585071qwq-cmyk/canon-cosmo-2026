@@ -1,0 +1,64 @@
+import {clockPattern,extract,same} from '../extract'
+import {courseId,keys,slot,sourceId,permitted,type Actor,type Source,type State,type Proposal,type Selection,type Intent,type Item,type RecordEvent,type Field} from './model'
+import {replay} from './replay'
+
+export class RuleError extends Error{}
+function requireRule(ok:unknown,message:string):asserts ok{if(!ok)throw new RuleError(message)}
+export const stale='This preview is out of date. Review the latest differences.'
+export type Draft={id:string,actor:Actor,intent:Intent,source:Source,changes:Selection[],reason?:string,at:string}
+export function preview(state:State,d:Draft):Proposal{
+ const {id,actor,intent,source,changes,at}=d
+ const reason=(d.reason??'').trim(), event=courseId(state.course)
+ requireRule(actor.courseId===event&&source.courseId===event&&source.channel===state.course.channel,'Wrong course or channel.')
+ requireRule(id&&Number.isFinite(Date.parse(at))&&source.id&&source.version&&source.text.length<=4000,'Invalid version.')
+ requireRule(['publish','resolve','flag'].includes(intent)&&changes.length&&changes.length<=keys.length,'Select a section and at least one field.')
+ requireRule(intent==='publish'||(reason.length>0&&reason.length<=300),'Explain the decision.')
+ requireRule(source.author?.id===actor.id&&source.author.courseId===event&&['official','manual'].includes(source.kind),'Use your own source or a manual confirmation.')
+ requireRule(intent!=='flag'||(source.kind==='official'&&changes.length===1&&!source.reference),'Choose one field from your own official post.')
+ const parsed=extract(source.text)
+ const items:Item[]=changes.map(({section,field,value})=>{
+  const key=slot(section,field)
+  requireRule(permitted(actor,state.course,key,intent),'No permission for '+key+'. Uncheck it to continue.')
+  const cell=state.cells[key],head=cell.current
+  requireRule(cell.status!=='pending','Missing evidence. Complete the history first.')
+  requireRule(typeof value==='string'&&value===value.trim()&&!/[\n\r\u0000-\u001F]/.test(value)&&value.length<=80,'Use one short, trimmed value.')
+  requireRule(field!=='time'||clockPattern.test(value),'Enter time in 24-hour HH:mm format.')
+  requireRule(value||head?.entry.value,'Nothing to clear.')
+  const manual=source.kind==='manual'||parsed.values[field]===undefined||!same(field,parsed.values[field]!,value)||intent==='resolve'
+  if(intent==='flag'){
+   requireRule(head&&source.sent&&Date.parse(source.sent)>Date.parse(head.record.confirmed)&&!manual&&parsed.scope.includes(section),'Use a newer, verifiable notice with an explicit section and value.')
+   requireRule(!same(field,head.entry.value,value),'The notice already matches.')
+   requireRule(!state.log.some(r=>sourceId(r.source)===sourceId(source)&&r.entries.some(e=>e.key===key)),'This notice has already been recorded.')
+  }else if(intent==='resolve'){
+   requireRule(cell.status==='hold'&&[head,...cell.disputes].some(p=>p?.entry.value===value),'Choose a listed value to resolve.')
+  }else{
+   requireRule(cell.status!=='hold','The course lead must resolve this field first.')
+   requireRule(!head||!same(field,head.entry.value,value),'No change for '+key+'. Uncheck this field.')
+   requireRule(!state.log.some(r=>sourceId(r.source)===sourceId(source)&&r.entries.some(e=>e.key===key)),'Already confirmed. Use a new post or manual decision.')
+  }
+  return {key,value,manual,old:head?.entry.value??null,previous:head?.record.id??null,expectedRevision:cell.revision,open:cell.disputes.map(p=>p.record.id)}
+ })
+ requireRule(new Set(items.map(i=>i.key)).size===items.length,'Duplicate field.')
+ return {id,courseId:event,actorId:actor.id,intent,source,items,reason,created:at}
+}
+export function commit(state:State,p:Proposal,actor:Actor,now:string):State{
+ requireRule(p.actorId===actor.id&&p.courseId===courseId(state.course)&&actor.courseId===p.courseId,'Wrong actor or event.')
+ const existing=state.log.find(r=>r.id===p.id)
+ if(existing){
+  requireRule(existing.actor.id===p.actorId&&existing.intent===p.intent&&sourceId(existing.source)===sourceId(p.source)
+   &&existing.entries.length===p.items.length&&p.items.every((i,n)=>existing.entries[n].key===i.key&&existing.entries[n].value===i.value),'Operation ID reused.')
+  return state
+ }
+ const age=Date.parse(now)-Date.parse(p.created)
+ requireRule(age>=0&&age<=10*60*1000,stale)
+ for(const i of p.items){
+  const c=state.cells[i.key]
+  requireRule(c&&c.revision===i.expectedRevision&&(c.current?.record.id??null)===i.previous&&c.disputes.length===i.open.length&&c.disputes.every(d=>i.open.includes(d.record.id)),stale)
+ }
+ const fresh=preview(state,{...p,actor,at:now,changes:p.items.map(i=>({section:i.key[0] as 'A'|'B',field:i.key.slice(2) as Field,value:i.value}))})
+ const record:RecordEvent={id:p.id,courseId:p.courseId,actor:{...actor},intent:p.intent,source:p.source,reason:p.reason,confirmed:now,
+  entries:fresh.items.map(i=>({key:i.key,value:i.value,revision:i.expectedRevision+1,
+   supersedes:p.intent==='flag'?null:i.previous,against:p.intent==='flag'?i.previous:null,
+   resolves:p.intent==='resolve'?i.open:[],manual:i.manual}))}
+ return replay(state.course,[...state.log,record])
+}
