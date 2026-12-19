@@ -28,6 +28,9 @@ export function settings(env: NodeJS.ProcessEnv = process.env): Settings {
   }
 }
 export function identify(config: Settings, m: Member): Actor {
+  const configured = Object.values(config.roles).filter(Boolean)
+  if (new Set(configured).size !== configured.length)
+    return { id: m.user.id, role: "Student", sections, courseId: courseId(config.course) }
   const role =
     (["Course lead", "Teacher", "TA"] as const).find(
       (r) =>

@@ -8,6 +8,7 @@ export type Message = {
   timestamp: string
   edited_timestamp?: string | null
   author: { id: string; bot?: boolean }
+  attachments?: unknown[]
   message_reference?: { type?: number; message_id?: string; channel_id?: string; guild_id?: string }
   message_snapshots?: { message: Pick<Message, "content" | "timestamp" | "edited_timestamp"> }[]
 }
@@ -109,7 +110,7 @@ export async function receive(request: Request, t: Transport) {
     i.application_id !== t.app ||
     i.guild_id !== t.guild ||
     i.channel_id !== t.channel ||
-    !i.member?.user.id ||
+    !i.member?.user?.id ||
     !i.token ||
     ![2, 3, 5].includes(i.type)
   )

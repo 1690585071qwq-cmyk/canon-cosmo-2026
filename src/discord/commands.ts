@@ -1,4 +1,4 @@
-import { extract } from "../extract"
+import { extract, otherExam, same } from "../extract"
 import {
   type Source,
   type Intent,
@@ -27,6 +27,21 @@ const actions: Record<string, Intent> = {
   "Preview update": "publish",
   "Flag discrepancy": "flag",
   "Resolve discrepancy": "resolve",
+}
+const wrongEvent = "This channel is for the CS101 midterm only. Check the course and exam with staff."
+const restricted =
+  "Use a short, text-only announcement for this exam (up to 500 characters). No attachments or forwarded material."
+function noticeError(m: Message) {
+  if (otherExam(m.content)) return wrongEvent
+  if (
+    !m.content.trim() ||
+    m.content.length > 500 ||
+    m.attachments?.length ||
+    m.author.bot ||
+    m.message_reference?.type === 1 ||
+    m.message_snapshots?.length
+  )
+    return restricted
 }
 const now = () => new Date().toISOString()
 const safe = (s: string) => s.replace(/[\x00-\x1f`\\*_{}\[\]()<>~|@#]/g, " ")
@@ -61,7 +76,10 @@ function editModal(i: Input, c: Settings): Modal | undefined {
     intent = actions[name]
   if (
     !c.writes ||
+    i.type !== 2 ||
+    i.data?.type !== 3 ||
     !m ||
+    noticeError(m) ||
     !intent ||
     !Object.hasOwn(actions, name) ||
     m.author.id !== i.member?.user.id ||
@@ -151,7 +169,7 @@ function render(s: State, src: Source, section: Section): Reply {
         "\n" +
         evidence,
     )
-    if (r.status === "hold") lines.push("Ask the course lead. Neither time is confirmed.")
+    if (r.status === "hold") lines.push("Ask the course lead. This field is unresolved.")
     if (r.status === "unconfirmed") lines.push("Ask the publisher to confirm this change.")
   }
   lines.push(scopeNote)
@@ -185,17 +203,46 @@ export function handler(
       uid = who.id,
       data = i.data
     const [step, action, id, stamp, owner] = data?.custom_id?.split(":") ?? []
+    async function readSelected(msg: Message) {
+      const text = msg.message_snapshots?.[0]?.message.content ?? msg.content
+      if (!text?.trim())
+        throw new RuleError(
+          "The selected text is unavailable. Invoke Check with Canon directly on a text notice.",
+        )
+      if (otherExam(text)) throw new RuleError(wrongEvent)
+      const [state, member] = await Promise.all([
+        store.get(),
+        msg.author.bot || msg.message_snapshots?.length
+          ? null
+          : remote.member(msg.author.id).catch(() => null),
+      ])
+      const author = member && member.user.id === msg.author.id ? identify(c, member) : null
+      const src = asSource(c, msg, author, state)
+      return { state, src }
+    }
     if (i.type === 2) {
       const m = target(i)
       if (!m) throw new RuleError("Select an accessible original message.")
-      if (data?.name === commands[0])
+      if (data?.name === commands[0]) {
+        // Only the context-menu target is guaranteed by the message-content exception.
+        // Supply both sections now, without relying on a second REST fetch.
+        const { state, src } = await readSelected(m)
+        const combined = sections
+          .map((s) => render(state, src, s).content.replace(scopeNote, "").trim())
+          .join("\n\n")
+        const note = "Private · check only. " + scopeNote
+        const content =
+          combined.length + note.length < 1990
+            ? combined + "\n" + note
+            : "Choose a section for a detailed check. " + note
         return {
-          content:
-            "CS101 midterm · 15 Jan 2027 · UTC+8. Choose your section. This check is private and read-only.",
+          content,
           components: [
             row(...sections.map((s) => button("Section " + s, ["see", s, m.id, "0", uid].join(":"), 1))),
           ],
         }
+      }
+      if (c.writes && noticeError(m)) throw new RuleError(noticeError(m))
       throw new RuleError(
         c.writes
           ? "Select your own authorized original notice."
@@ -204,14 +251,9 @@ export function handler(
     }
     if (owner !== uid || !id) throw new RuleError("Use your own current interaction.")
     if (i.type === 3 && step === "see" && (action === "A" || action === "B")) {
-      const [state, msg] = await Promise.all([store.get(), remote.message(id)])
-      if (msg.id !== id || (!msg.content && !msg.message_snapshots?.length))
-        throw new RuleError(
-          "Cannot re-read the text. Check channel and content access or paste text in the sandbox.",
-        )
-      const member = await remote.member(msg.author.id).catch(() => null)
-      const author = member && member.user.id === msg.author.id ? identify(c, member) : null
-      const src = asSource(c, msg, author, state)
+      const msg = await remote.message(id)
+      if (msg.id !== id) throw new RuleError("Select the original message again.")
+      const { state, src } = await readSelected(msg)
       return {
         ...render(state, src, action),
         components: [
@@ -226,6 +268,12 @@ export function handler(
     if (!c.writes || who.role === "Student") throw new RuleError("You cannot publish in this course.")
     if (i.type === 5 && step === "edit" && ["publish", "flag", "resolve"].includes(action)) {
       const [m, state] = await Promise.all([remote.message(id), store.get()])
+      if (!m.content)
+        throw new RuleError(
+          "Cannot verify the post again. Use a fresh original text notice that mentions the app.",
+        )
+      const issue = noticeError(m)
+      if (issue) throw new RuleError(issue)
       const source = asSource(c, m, who, state)
       if (
         m.id !== id ||
@@ -246,10 +294,12 @@ export function handler(
       const requested = code.split("") as Section[],
         values: Values = {}
       for (const f of fields) if (input[f]) values[f] = input[f] === "CLEAR" ? "" : input[f]
-      const changes = selections(requested, values).filter(
-        (x) =>
-          action !== "publish" || state.cells[slot(x.section, x.field)].current?.entry.value !== x.value,
-      )
+      if (Object.values(values).some((v) => /[\x60@<>\[\]_*|~\\]|https?:\/\//i.test(v)))
+        throw new RuleError("Use plain values without mentions, links or formatting.")
+      const changes = selections(requested, values).filter((x) => {
+        const prev = state.cells[slot(x.section, x.field)].current?.entry.value
+        return action !== "publish" || prev === undefined || !same(x.field, prev, x.value)
+      })
       const p = preview(state, {
         actor: who,
         id: i.id,
@@ -271,12 +321,17 @@ export function handler(
           x.expectedRevision +
           (x.previous ? " · " + x.previous : "") +
           (x.manual ? " · manual" : "") +
-          (x.open.length ? " · closes " + x.open.length : ""),
+          (x.open.length
+            ? " · closes " +
+              state.cells[x.key].disputes
+                .map((d) => safe(display(d.entry.value)) + " (" + d.record.id + ")")
+                .join(", ")
+            : ""),
       )
       return {
         content: [
           "**Review " + action + " · CS101 midterm · UTC+8**",
-          safe(m.content).slice(0, 220),
+          safe(m.content),
           ...lines,
           safe(p.reason),
           "Unlisted fields stay unchanged.",
@@ -302,7 +357,7 @@ export function handler(
         content:
           (result.retry ? "Already saved. Current snapshot" : "Saved. Review before copying") +
           " · both sections in this channel. Update the pin manually.\n" +
-          pin.replace(/[`@]/g, ""),
+          pin,
       }
     }
     throw new RuleError("Start a new message command.")

@@ -11,11 +11,13 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:transport": "tsx scripts/transport-smoke.ts",
     "test:e2e": "playwright test",
     "register": "tsx scripts/register.ts",
     "db:init": "tsx scripts/migrate.ts",
     "format": "prettier --write src tests scripts",
     "bot": "tsx scripts/gateway.ts",
+    "setup:discord": "tsx scripts/roles.ts --save",
     "roles": "tsx scripts/roles.ts",
     "study": "tsx scripts/study.ts"
   },

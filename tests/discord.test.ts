@@ -1,7 +1,7 @@
 import { it, expect } from "vitest"
 import { commands, handler, asSource } from "../src/discord/commands"
 import { type Input, type Member, type Message } from "../src/discord/http"
-import { type Settings } from "../src/discord/config"
+import { type Settings, identify } from "../src/discord/config"
 import { type Proposal } from "../src/core/model"
 import { replay } from "../src/core/replay"
 import { commit } from "../src/core/write"
@@ -115,6 +115,7 @@ it("Discord · confirmed posts, versioned snapshot and private section choice", 
   }
   posts.set(repost.id, repost)
   const view = await app.handle(command(commands[0], repost, student))
+  expect(view.content).toMatch(/Section A[\s\S]*14:00[\s\S]*Section B[\s\S]*16:00/)
   const select = button(view, 1)
   expect((await app.handle(click(select, teacher))).content).toContain("own")
   const out = await app.handle(click(select, student))
@@ -163,4 +164,69 @@ it("Discord · forwards never get the clicker or forwarder’s authority", () =>
   )
   expect(post.author).toBeNull()
   expect(check(s, post, "B")[0].status).toBe("unverified")
+})
+it("Discord · initial check works without a second REST read and rejects an unrelated exam", async () => {
+  const { app, state } = scenario()
+  const target = message("111", "Section B at 16:00", student)
+  const answer = await app.handle(command(commands[0], target, student))
+  expect(answer.content).toContain("Section A")
+  expect(answer.content).toContain("Section B")
+  expect(answer.content).toContain("Evidence incomplete")
+  expect(state().log).toHaveLength(0)
+  const other = message("112", "CS101 final exam for Section B at 12:00")
+  expect((await app.handle(command(commands[0], other))).content).toContain("midterm only")
+  for (const m of [
+    other,
+    { ...target, author: teacher.user, attachments: [{}] },
+    message("long", "x".repeat(501)),
+    { ...target, author: { ...teacher.user, bot: true } },
+  ]) {
+    expect(app.modal?.(command(commands[1], m))).toBeUndefined()
+  }
+  expect(identify({ ...config, roles: { TA: "20", Teacher: "20" } }, teacher).role).toBe("Student")
+})
+it.each(["15:00", "16:00"])(
+  "Discord · a disputed time stays out of the pin until the lead selects %s",
+  async (value) => {
+    const { app, start, state } = scenario()
+    const leader: Member = { user: { id: "5" }, roles: ["40"] }
+    const other: Member = { user: { id: "6" }, roles: ["20"] }
+    const saved = await start(message("301", M3.text), teacher, { section: "B", time: "16:00" })
+    await app.handle(click(button(saved)))
+    const conflict = {
+      ...message("302", "Section B starts at 15:00 per the exam office.", other),
+      timestamp: new Date(Date.now() + 2000).toISOString(),
+    }
+    const flag = await start(
+      conflict,
+      other,
+      { section: "B", time: "15:00", reason: "Exam office conflict" },
+      commands[2],
+    )
+    const held = await app.handle(click(button(flag), other))
+    expect(held.content).toContain("on hold")
+    expect(held.content).not.toContain("16:00")
+    const privateView = await app.handle(command(commands[0], conflict, student))
+    expect(privateView.content).toMatch(/On hold[\s\S]*16:00[\s\S]*15:00/)
+    const values = { section: "B", time: value, reason: "Exam office has verified the final decision" }
+    const denied = await start(message("303", "Section B " + value), teacher, values, commands[3])
+    expect(denied.content).toContain("permission")
+    const grant = await start(message("304", "Section B " + value, leader), leader, values, commands[3])
+    expect(grant.content).toContain("closes 15:00")
+    const resolved = await app.handle(click(button(grant), leader))
+    expect(resolved.content).toContain("Time " + value)
+    expect(state().cells["B.time"].disputes).toEqual([])
+    expect(state().cells["B.time"].current?.record.intent).toBe("resolve")
+    expect(state().log).toHaveLength(3)
+  },
+)
+it("Discord · an unsafe pin, unrelated section or invisible post cannot be saved", async () => {
+  const { app, start, posts, state } = scenario()
+  const m = message("801", M3.text)
+  expect((await start(m, teacher, { section: "B", bring: "@everyone" })).content).toContain("plain")
+  expect((await start(m, teacher, { section: "AB", time: "13:00" })).content).toContain("section")
+  const draft = await start(m, teacher, { section: "B", time: "16:00" })
+  posts.set(m.id, { ...m, content: "" })
+  expect((await app.handle(click(button(draft)))).content).toContain("Source changed")
+  expect(state().log).toHaveLength(0)
 })
