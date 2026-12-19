@@ -1,0 +1,109 @@
+.review {
+  max-width: 840px;
+  display: grid;
+  gap: 18px;
+}
+.review .labNav {
+  margin-bottom: 0;
+}
+.outcomes {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 4vw, 36px);
+  min-width: 0;
+}
+.outcomes h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 4.2vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0;
+}
+.outcomes .switch button {
+  min-width: 44px;
+  padding: 7px 12px;
+}
+.review table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.review th,
+.review td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.review th {
+  font-weight: 600;
+}
+.review th:first-child {
+  width: 40%;
+}
+.review th small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.review thead {
+  background: #f1f4ff;
+}
+.review .mainStats td {
+  font-size: clamp(16px, 3.5vw, 25px);
+  letter-spacing: -0.4px;
+  font-weight: 650;
+}
+.review .mainStats td:last-child {
+  color: #2643dc;
+}
+.review details {
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+}
+.review summary {
+  font-weight: 650;
+}
+.review details[open] summary {
+  margin-bottom: 15px;
+}
+.review .eyebrow {
+  margin-bottom: 0;
+}
+.review input[type="file"] {
+  height: auto;
+  padding: 14px;
+  font-size: 14px;
+}
+.review input::file-selector-button {
+  background: var(--tint);
+  color: #2139ba;
+  cursor: pointer;
+  font-weight: 600;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px;
+  margin-right: 12px;
+}
+@media (max-width: 580px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review th,
+  .review td {
+    font-size: 12px;
+    padding: 10px 4px;
+  }
+  .review th:first-child {
+    width: 39%;
+  }
+  .review details {
+    padding: 9px;
+  }
+  .review .mainStats td {
+    font-size: 14px;
+  }
+}

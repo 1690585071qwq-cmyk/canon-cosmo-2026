@@ -57,7 +57,7 @@ function TaskView({
     const expired = elapsed >= limit,
       ms = Math.min(limit, Math.round(elapsed))
     if (phase === "plan") {
-      const a = { ...attempt, planMs: ms, timeout: expired || !!reason, reason }
+      const a = { ...attempt, planMs: ms, timeout: expired, reason }
       if (reason) {
         done(a)
         return
@@ -159,6 +159,7 @@ function TaskView({
                 {(["A", "B"] as const).map((s) => (
                   <button
                     key={s}
+                    aria-pressed={s === which}
                     className={"btn " + (s === which ? "primary" : "")}
                     onClick={() => select(s)}
                   >
@@ -350,6 +351,9 @@ export default function Study() {
             </a>
             <a className="link" href="/study/maintain">
               Maintainer exercise
+            </a>
+            <a className="link" href="/study/review">
+              Review local exports
             </a>
           </details>
         </div>

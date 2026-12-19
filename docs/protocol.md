@@ -2,6 +2,8 @@
 
 **Protocol lab-1 · 20 December 2026 (UTC+8) · before recruitment.** The English browser exercise uses synthetic messages. No students, maintainers or pilots are counted in the engineering tests. [Results](evidence.md) · [Failures](failures.md)
 
+**Pre-enrollment clarification · 20 December 2026.** A reported technical interruption is counted separately from a timer expiry. An interrupted plan was never submitted and gets no credit. An interruption during source selection preserves the locked plan. Neither can remove an already started task from its denominator. The tasks, answers, times and allocation are unchanged.
+
 ## Student crossover
 
 Recruit 6–8 university students who have not seen the tasks. Seek people who use class pins. An uninvolved classmate must review the pin before the first session. Run one or two unrelated practice sessions, then freeze the version and record changes separately. Do not change the pin in response to a tie. Use one device, browser, screen size, network and language throughout a round. Note them privately. Limit conclusions to this interface.
@@ -27,7 +29,7 @@ Recruit 6–8 university students who have not seen the tasks. Seek people who u
 
 ## Counting
 
-Run `npm run study -- report private/a.json private/b.json` with the actual authorized files. Reconcile against the start log. Publish aggregate counts only.
+Use [Review local exports](https://canon-cosmo-2026.vercel.app/study/review) to review all authorized files in the browser, or run `npm run study -- report private/a.json private/b.json` offline. Select one round at a time. The two routes use [the same validation and aggregation](../src/study/reports.ts). They reject duplicate codes, inconsistent assignments and invalid timers. A file cannot establish recruitment or consent. Reconcile against the start log. Keep the downloaded summary private because it includes individual maintenance measurements. Publish only approved aggregates.
 
 - All started tasks form both denominators. All three answers must be correct and submitted before expiry for a correct plan. Count wrong and blank separately per field, including unfinished inputs, and count timeouts separately. These columns can overlap.
 - Verification success is a timely selection of the correct source, independent of the plan. Show raw counts, success-only median seconds and successful sample sizes for both phases. A null median means no successful sample. No results means unmeasured.

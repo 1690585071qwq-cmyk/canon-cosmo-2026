@@ -298,7 +298,16 @@ export default function Maintenance() {
             <input type="checkbox" onChange={(e) => agree(e.target.checked)} />I consent to this
             exercise.
           </label>
-          <button className="btn primary" disabled={!consent} onClick={() => begin(true)}>
+          <button
+            className="btn primary"
+            disabled={
+              !consent ||
+              [setupPin, setupCanon].some(
+                (s) => s !== "" && (!Number.isFinite(Number(s)) || Number(s) < 0),
+              )
+            }
+            onClick={() => begin(true)}
+          >
             Begin exercise
           </button>
         </div>

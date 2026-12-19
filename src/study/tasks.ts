@@ -178,8 +178,17 @@ export function score(a: Attempt) {
   }
   return {
     result,
-    plan: !a.timeout && a.planMs <= 60000 && Object.values(result).every((v) => v === "correct"),
-    source: !a.late && a.chosen === t.expectedSource && a.sourceMs !== null && a.sourceMs <= 30000,
+    plan:
+      !a.timeout &&
+      !(a.reason && a.sourceMs === null) &&
+      a.planMs <= 60000 &&
+      Object.values(result).every((v) => v === "correct"),
+    source:
+      !a.reason &&
+      !a.late &&
+      a.chosen === t.expectedSource &&
+      a.sourceMs !== null &&
+      a.sourceMs <= 30000,
   }
 }
 export function allocate(
@@ -224,9 +233,11 @@ export function aggregate(reports: Report[]) {
         verificationMedianSeconds: median(sources.map((a) => a.sourceMs!)),
         opened: count((a) => a.opened),
         pinOpened: count((a) => a.pinOpened),
-        planTimeouts: count((a) => a.timeout),
+        planTimeouts: count((a) => a.timeout && (!a.reason || a.planMs >= 60000)),
         sourceTimeouts: count((a) => a.late),
-        interrupted: count((a) => a.sourceMs === null),
+        interrupted: count((a) => !!a.reason || a.sourceMs === null),
+        planInterrupted: count((a) => a.sourceMs === null),
+        sourceInterrupted: count((a) => !!a.reason && a.sourceMs !== null),
         ...Object.fromEntries(
           (["time", "room", "bring"] as const).flatMap((f) =>
             ["wrong", "missing"].map((k) => [f + "_" + k, count((a) => score(a).result[f] === k)]),
