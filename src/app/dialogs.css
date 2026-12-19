@@ -18,6 +18,7 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 .modalBody {
+  grid-template-columns: minmax(0, 1fr);
   padding: 25px 28px;
   display: grid;
   gap: 15px;
@@ -170,7 +171,7 @@ select:disabled {
   border: none;
   box-shadow: none;
 }
-.tabs button {
+.modalBody .tabs button {
   min-width: 0;
   font-size: 14px;
   flex: 1;

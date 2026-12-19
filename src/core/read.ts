@@ -54,8 +54,8 @@ export function visible(p: Proof, targets: readonly Section[]) {
 }
 // A comparison can expose the confirmed field and staff role. Never hand the reader
 // an internal actor ID, a second field's values, or an inaccessible source body.
-function readerProof(proof: Proof, section: Section): Proof {
-  const allowed = visible(proof, [section])
+export function readerProof(proof: Proof, audience: readonly Section[]): Proof {
+  const allowed = visible(proof, audience)
   const { record, entry } = structuredClone(proof)
   record.actor.id = ""
   record.source.author = null
@@ -92,8 +92,8 @@ export function check(state: State, source: Source, section: Section, override?:
       status,
       claim,
       span,
-      current: cell.status === "pending" || !head ? null : readerProof(head, section),
-      options: cell.status === "pending" ? [] : cell.disputes.map((p) => readerProof(p, section)),
+      current: cell.status === "pending" || !head ? null : readerProof(head, [section]),
+      options: cell.status === "pending" ? [] : cell.disputes.map((p) => readerProof(p, [section])),
     })
     if (cell.status === "hold") return result("hold")
     if (cell.status === "pending" || !head) return result("pending")

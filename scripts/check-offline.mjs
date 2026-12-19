@@ -36,14 +36,14 @@ try {
     }
     await p.goto(pathToFileURL(path.join(dir, "Canon.html")).href)
     await layout("CS101 midterm")
-    await button("Section B")
+    await button("Section B 16:00")
     await checkTime("16:00")
     await button("Teacher tools")
     await p.getByLabel("Time value").fill("18:35")
     await confirm()
     await button("Repost original")
     await checkTime("18:35")
-    await button("Section A")
+    await button("Section A 14:00")
     await checkTime("14:00")
     await button("Teacher tools")
     await button("Restore 14:00 for B")
@@ -52,11 +52,21 @@ try {
     await p.getByTestId("source-time").click()
     await expect(p.locator(".evidence")).toContainText("This replaces my 18:35 update.")
     await p.keyboard.press("Escape")
-    await button("Section A")
+    await button("Section A 14:00")
     await checkTime("14:00")
     await p.getByTestId("source-time").click()
     await expect(p.locator(".evidence")).toContainText("M1")
     await p.keyboard.press("Escape")
+    await button("Compare sections")
+    await expect(p.getByTestId("trail-B").locator(".proofPath button")).toHaveText([
+      "14:00",
+      "16:00",
+      "18:35",
+      "14:00",
+    ])
+    await p.getByTestId("path-B-1").click()
+    await expect(p.getByTestId("trail-B")).toContainText("superseded")
+    await button("Done")
     await link("Watch demo")
     await layout("Does this repost still apply to me?")
     await p.waitForFunction(() => document.querySelector("video")?.duration === 160)

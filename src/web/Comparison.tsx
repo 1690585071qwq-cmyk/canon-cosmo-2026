@@ -159,7 +159,7 @@ export default function Comparison({
             <h2>{forward ? "Forwarded message" : official ? "Teacher notice" : "Your message"}</h2>
             <small>
               {forward
-                ? "Shared by a classmate"
+                ? "From a classmate · Select a highlight for its source"
                 : official
                   ? "Selected original · " + source.id
                   : "Check only · no changes saved"}

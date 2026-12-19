@@ -44,6 +44,6 @@ test("the wrong date cannot become a confirmed change by selecting the midterm",
   await expect(box(page).getByRole("alert")).toContainText(/date/i)
   await expect(box(page).getByRole("button", { name: "Confirm update" })).toHaveCount(0)
   await press(page, "Cancel")
-  await press(page, "Section B")
+  await page.getByRole("button", { name: "Section B 16:00", exact: true }).click()
   await expect(page.getByTestId("source-time")).toContainText("16:00")
 })

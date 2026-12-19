@@ -2,7 +2,8 @@ import { test, expect, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
-const choose = (page: Page, s: "A" | "B") => button(page, "Section " + s).click()
+const choose = (page: Page, s: "A" | "B") =>
+  page.getByRole("button", { name: new RegExp("^Section " + s + " ") }).click()
 const field = (p: Page, k: string) => p.getByTestId("source-" + k)
 const openTools = (page: Page) => button(page, "Teacher tools").click()
 async function confirm(page: Page) {

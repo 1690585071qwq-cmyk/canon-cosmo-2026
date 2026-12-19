@@ -16,6 +16,6 @@ test("anonymous video and chapter controls are playable, end card leads into the
   })
   await page.getByRole("link", { name: "Try the sandbox" }).click()
   await page.waitForLoadState("networkidle")
-  await page.getByRole("button", { name: "Section B", exact: true }).click()
+  await page.getByRole("button", { name: "Section B 16:00", exact: true }).click()
   await expect(page.getByTestId("source-time")).toContainText("16:00")
 })

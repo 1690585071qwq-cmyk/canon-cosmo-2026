@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useLayoutEffect, useId, useRef, useState, type ReactNode } from "react"
 import {
   Check,
   Copy,
@@ -87,7 +87,7 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     id = useId()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     return () => dialog.close()
@@ -280,7 +280,7 @@ export function Guide({ close }: { close: () => void }) {
     [
       BookOpen,
       "Restore 14:00",
-      "In Teacher tools, choose Restore 14:00. Open each time again. The times match, but their sources differ.",
+      "Choose Restore 14:00 in Teacher tools and confirm. Open Compare sections. Which decision puts each class at 14:00?",
     ],
     [
       RotateCcw,

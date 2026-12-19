@@ -14,15 +14,17 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
+  Columns2,
   FlaskConical,
 } from "lucide-react"
-import { type Proposal, type State, sections } from "../core/model"
+import { type Proposal, type State, sections, slot } from "../core/model"
 import { M4, M5, N1, initial } from "../demo/scenario"
 import { Brand, Plane, History, Pin as Summary, Guide, repo } from "./Pieces"
+import Compare from "./Compare"
 import Comparison, { type View } from "./Comparison"
 import Editor, { type Mode } from "./Editor"
 
-type Dialog = Mode | "pin" | "saved" | "guide" | "history"
+type Dialog = Mode | "pin" | "saved" | "guide" | "history" | "compare"
 type Branch = "missed" | "conflict"
 const begin = (): View => ({ section: "A", state: initial(), source: M4 })
 
@@ -67,7 +69,7 @@ export default function Sandbox() {
             <Brand />
             <span className="sandbox">
               <FlaskConical />
-              Web sandbox
+              Class repost check
             </span>
           </div>
           <nav>
@@ -112,13 +114,29 @@ export default function Sandbox() {
           </div>
           <Plane />
           <div className="chooser">
-            <p>Viewing as a student</p>
-            <div className="switch" role="group" aria-label="Your section">
-              {sections.map((s) => (
-                <button key={s} aria-pressed={section === s} onClick={() => update({ section: s })}>
-                  Section {s}
-                </button>
-              ))}
+            <div className="chooseTitle">
+              <span>Last confirmed</span>
+              <button type="button" className="link" onClick={() => show("compare")}>
+                <Columns2 />
+                Compare sections
+              </button>
+            </div>
+            <div className="switch classSwitch" role="group" aria-label="Your section">
+              {sections.map((s) => {
+                const clock = state.cells[slot(s, "time")]
+                const time =
+                  clock.status === "hold"
+                    ? "On hold"
+                    : clock.status === "confirmed"
+                      ? clock.current?.entry.value
+                      : "Pending"
+                return (
+                  <button key={s} aria-pressed={section === s} onClick={() => update({ section: s })}>
+                    <span>Section {s}</span>
+                    <b id={"clock-" + s}>{time}</b>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -274,7 +292,9 @@ export default function Sandbox() {
           </a>
         </div>
       </footer>
-      {modal === "history" ? (
+      {modal === "compare" ? (
+        <Compare view={current} close={close} edit={() => show("publish")} />
+      ) : modal === "history" ? (
         <History state={state} close={close} />
       ) : modal === "guide" ? (
         <Guide close={close} />
