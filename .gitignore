@@ -18,5 +18,6 @@ private/
 *.zip
 *.webm
 *.mp4
+!public/canon.mp4
 .DS_Store
 Thumbs.db

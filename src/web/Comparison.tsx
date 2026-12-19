@@ -186,7 +186,7 @@ export default function Comparison({
               : r.status === "pending"
                 ? "A required source is missing."
                 : r.status === "reconfirmed"
-                  ? "The time matches the repost again. Open it to see the newer decision."
+                  ? "This matches the repost again. Open it to see the newer decision."
                   : r.status === "other"
                     ? "This message addresses a different class."
                     : (r.claim || "No clear value") +

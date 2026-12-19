@@ -259,6 +259,7 @@ export default function Sandbox() {
       <footer className="wrap foot">
         <span>Canon · Cosmo Hacks 2026</span>
         <div>
+          <a href="/demo">Watch demo</a>
           <a href="/study">
             <BookOpen />
             Study lab

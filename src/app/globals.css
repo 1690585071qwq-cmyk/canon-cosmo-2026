@@ -121,7 +121,6 @@ nav,
 .branch,
 .branchBtns,
 .scope,
-.notice,
 .proofTop,
 .entry {
   display: flex;
@@ -848,7 +847,9 @@ h1 {
     margin-top: 24px;
   }
   .foot div {
-    gap: 17px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 17px;
   }
   .scope {
     align-items: flex-start;

@@ -1,0 +1,95 @@
+.watch {
+  padding-bottom: 60px;
+}
+.watch .nav {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 48px;
+}
+.watch h1 {
+  font-size: clamp(36px, 4.5vw, 58px);
+  margin: 20px 0 25px;
+  letter-spacing: -1.6px;
+}
+.watchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+}
+.watch video {
+  display: block;
+  border-radius: 16px;
+  width: 100%;
+  background: #142044;
+  aspect-ratio: 16/9;
+}
+.chapters {
+  padding: 22px 16px;
+}
+.chapters h2 {
+  padding: 0 9px 14px;
+}
+.chapters button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  font-size: 14px;
+  padding: 13px 9px;
+  color: var(--ink);
+  border-radius: 9px;
+}
+.chapters button span {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chapters button:hover,
+.chapters button[aria-current="true"] {
+  background: var(--tint);
+  color: #243fc1;
+}
+.videoLinks,
+.videoLinks span,
+.videoLinks a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.videoLinks {
+  gap: 20px;
+  margin: 22px 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.videoLinks span {
+  margin-right: auto;
+}
+.videoLinks a {
+  font-weight: 600;
+  color: #2943c7;
+}
+@media (max-width: 980px) {
+  .watchGrid {
+    grid-template-columns: 1fr;
+  }
+  .watch .nav {
+    margin-bottom: 28px;
+  }
+  .videoLinks {
+    gap: 12px;
+  }
+  .watch .eyebrow {
+    font-size: 10px;
+  }
+  .watch .btn {
+    padding-inline: 12px;
+  }
+  .watch .nav {
+    min-height: 73px;
+  }
+}

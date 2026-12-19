@@ -56,6 +56,29 @@ dialog::backdrop {
   justify-content: flex-end;
   flex-wrap: wrap;
 }
+.modalBody footer {
+  position: sticky;
+  bottom: -1px;
+  background: white;
+  z-index: 1;
+  padding-bottom: 12px;
+  margin-bottom: -12px;
+}
+@media (min-width: 600px) and (max-height: 820px) {
+  .modalBody {
+    gap: 9px;
+    padding: 18px 24px;
+  }
+  .modalBody header {
+    padding-bottom: 9px;
+  }
+  .modalBody footer {
+    padding-top: 10px;
+  }
+  .modalBody textarea {
+    height: 72px;
+  }
+}
 .modalBody .icon {
   width: 35px;
   height: 35px;
