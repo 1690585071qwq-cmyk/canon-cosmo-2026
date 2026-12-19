@@ -8,6 +8,7 @@ import {
   RotateCcw,
   ChevronLeft,
 } from "lucide-react"
+import { noticeConcern } from "../extract/context"
 import { clockPattern, extract, otherExam, same } from "../extract"
 import { preview, commit } from "../core/write"
 import {
@@ -76,7 +77,7 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
     parsed = extract(seed.text)
   const [who, setWho] = useState<Actor>(roleFor(mode))
   const [source, setSource] = useState(seed),
-    [text, setText] = useState(seed.text)
+    [text, setText] = useState(mode === "publish" ? "" : seed.text)
   const [scope, setScope] = useState<Section[]>(resolve ? ["B"] : parsed.scope)
   const [values, setValues] = useState<Values>(parsed.values)
   const [selected, setSelected] = useState<Field[]>(
@@ -95,6 +96,7 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
   const [raced, setRaced] = useState(false)
   const act = flag ? "flag" : resolve ? "resolve" : "publish"
   const sourceValues = extract(text).values
+  const concern = noticeConcern(text, state.course.date)
   const denied = (f: Field) =>
     !check && scope.some((s) => !permitted(who, state.course, slot(s, f), act))
   const confirmText = flag ? "Confirm discrepancy" : resolve ? "Confirm resolution" : "Confirm update"
@@ -109,7 +111,8 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
     setWarnings(x.warnings)
     setManual(false)
     setClear([])
-    setEvent(otherExam(t) ? "" : "midterm")
+    const issue = noticeConcern(t, state.course.date)
+    setEvent(otherExam(t) || issue?.kind === "date" || issue?.kind === "zone" ? "" : "midterm")
   }
   function restore() {
     const prior = currentTime(state)
@@ -134,6 +137,9 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
   function prepare() {
     setError("")
     try {
+      if (concern && (!check || concern.kind !== "wording")) throw Error(concern.message)
+      if (otherExam(text))
+        throw Error("This looks like a different exam. Check the course or edit the message.")
       if (!event) throw Error("Confirm that this is the CS101 midterm before continuing.")
       if (!scope.length) throw Error("Select the intended section.")
       if (!selected.length) throw Error("Select at least one field. You can enter it manually.")
@@ -260,6 +266,11 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
           </div>
         ))}
         {p.reason && <p>{p.reason}</p>}
+        {p.intent === "publish" && p.items.length < selected.length * scope.length && (
+          <p className="sub">
+            Matching entries keep their existing sources. Only differences are listed.
+          </p>
+        )}
         <p className="sub">
           {flag
             ? "This field will go on hold. The candidate will not replace the existing value."
@@ -329,7 +340,7 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
       )}
       {editable && !manual && (
         <label>
-          Message
+          {check ? "Message" : "Message (optional)"}
           <textarea
             rows={3}
             maxLength={2000}
@@ -344,6 +355,14 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
             onChange={(e) => fill(e.target.value)}
           />
         </label>
+      )}
+      {mode === "publish" && source.id === "Teacher draft" && (
+        <p className="sub">
+          A sample edit is ready for Section B. Adjust the fields or paste a notice to replace it.
+        </p>
+      )}
+      {editable && concern && (!check || concern.kind !== "wording") && (
+        <p className="danger">{concern.message}</p>
       )}
       {editable && manual && text && <div className="quoted">{text}</div>}
       {mode === "publish" && (

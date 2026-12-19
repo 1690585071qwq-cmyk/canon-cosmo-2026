@@ -1,3 +1,4 @@
+import { noticeConcern } from "../extract/context"
 import { extract, same } from "../extract"
 import {
   courseId,
@@ -75,6 +76,7 @@ function readerProof(proof: Proof, section: Section): Proof {
 }
 export function check(state: State, source: Source, section: Section, override?: Values): Result[] {
   const parsed = extract(source.text)
+  const concern = noticeConcern(source.text, state.course.date)
   const inCourse = source.courseId === courseId(state.course) && source.channel === state.course.channel
   if (!inCourse || !sections.includes(section) || !source.audience.includes(section))
     throw new Error("Select the correct event and section.")
@@ -114,6 +116,7 @@ export function check(state: State, source: Source, section: Section, override?:
     }
     if (
       !matches &&
+      !concern &&
       source.kind === "official" &&
       source.author &&
       permitted(source.author, state.course, key, "publish") &&

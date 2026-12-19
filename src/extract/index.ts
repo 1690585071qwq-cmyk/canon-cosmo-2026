@@ -31,8 +31,13 @@ export function otherExam(text: string) {
 export function extract(text: string): Parse {
   const warnings: string[] = []
   const p: Parse = { scope: [], values: {}, spans: {}, warnings }
-  const both = /\b(?:all|both) sections\b|两班|全班|两个班/i.test(text)
-  const scopes = [...text.matchAll(/\bsection\s*([AB])\b|([AB])\s*班/gi)].map(
+  // Consume joined labels first so "Section A & B" cannot become A only.
+  const remaining = text.replace(
+    /\bsections?\s*([ab])\s*(?:and|&|\/)\s*(?:section\s*)?(?!\1)([ab])\b|([ab])\s*(?:班)?\s*(?:、|和|与|及|&|\/)\s*(?!\3)([ab])\s*班/gi,
+    "both sections",
+  )
+  const both = /\b(?:all|both) sections\b|两班|全班|两个班/i.test(remaining)
+  const scopes = [...remaining.matchAll(/\bsection\s*([AB])\b|([AB])\s*班/gi)].map(
     (m) => (m[1] || m[2]).toUpperCase() as Section,
   )
   if (new Set(scopes).size === 1 && !both) p.scope = [scopes[0]]
@@ -52,7 +57,10 @@ export function extract(text: string): Parse {
     p.spans[field] = { start, end: start + raw.length, raw }
   }
   // An explicit replacement clause names an old time. Mask it without moving UTF-16 offsets.
-  const masked = text.replace(/this replaces my \d{1,2}:\d{2} update\b/gi, (m) => " ".repeat(m.length))
+  const masked = text.replace(
+    /this replaces my \d{1,2}:\d{2} update\b|\b(?:utc|gmt)\s*[+\-−]\s*\d\d?:\d\d\b/gi,
+    (m) => " ".repeat(m.length),
+  )
   const ambiguous =
     otherExam(text) ||
     /\b(?:tomorrow|yesterday|next week|make[- ]?up|resit|cancel(?:led|ed)?|instead of|not|except|no longer)\b|明天|后天|补考|取消|不是|不在|改期|别去/i.test(

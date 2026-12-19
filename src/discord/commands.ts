@@ -1,4 +1,5 @@
-import { extract, otherExam, same } from "../extract"
+import { noticeConcern } from "../extract/context"
+import { extract, otherExam } from "../extract"
 import {
   type Source,
   type Intent,
@@ -14,7 +15,6 @@ import {
   courseId,
   sourceId,
   selections,
-  slot,
 } from "../core/model"
 import { summary, check, visible, statusText, scopeNote } from "../core/read"
 import { preview, RuleError, stale } from "../core/write"
@@ -31,7 +31,9 @@ const actions: Record<string, Intent> = {
 const wrongEvent = "This channel is for the CS101 midterm only. Check the course and exam with staff."
 const restricted =
   "Use a short, text-only announcement for this exam (up to 500 characters). No attachments or forwarded material."
-function noticeError(m: Message) {
+function noticeError(m: Message, c: Settings) {
+  const concern = noticeConcern(m.content, c.course.date)
+  if (concern) return concern.message
   if (otherExam(m.content)) return wrongEvent
   if (
     !m.content.trim() ||
@@ -79,7 +81,7 @@ function editModal(i: Input, c: Settings): Modal | undefined {
     i.type !== 2 ||
     i.data?.type !== 3 ||
     !m ||
-    noticeError(m) ||
+    noticeError(m, c) ||
     !intent ||
     !Object.hasOwn(actions, name) ||
     m.author.id !== i.member?.user.id ||
@@ -210,6 +212,8 @@ export function handler(
           "The selected text is unavailable. Invoke Check with Canon directly on a text notice.",
         )
       if (otherExam(text)) throw new RuleError(wrongEvent)
+      const concern = noticeConcern(text, c.course.date)
+      if (concern && concern.kind !== "wording") throw new RuleError(concern.message)
       const [state, member] = await Promise.all([
         store.get(),
         msg.author.bot || msg.message_snapshots?.length
@@ -242,7 +246,7 @@ export function handler(
           ],
         }
       }
-      if (c.writes && noticeError(m)) throw new RuleError(noticeError(m))
+      if (c.writes && noticeError(m, c)) throw new RuleError(noticeError(m, c))
       throw new RuleError(
         c.writes
           ? "Select your own authorized original notice."
@@ -272,7 +276,7 @@ export function handler(
         throw new RuleError(
           "Cannot verify the post again. Use a fresh original text notice that mentions the app.",
         )
-      const issue = noticeError(m)
+      const issue = noticeError(m, c)
       if (issue) throw new RuleError(issue)
       const source = asSource(c, m, who, state)
       if (
@@ -296,10 +300,7 @@ export function handler(
       for (const f of fields) if (input[f]) values[f] = input[f] === "CLEAR" ? "" : input[f]
       if (Object.values(values).some((v) => /[\x60@<>\[\]_*|~\\]|https?:\/\//i.test(v)))
         throw new RuleError("Use plain values without mentions, links or formatting.")
-      const changes = selections(requested, values).filter((x) => {
-        const prev = state.cells[slot(x.section, x.field)].current?.entry.value
-        return action !== "publish" || prev === undefined || !same(x.field, prev, x.value)
-      })
+      const changes = selections(requested, values)
       const p = preview(state, {
         actor: who,
         id: i.id,

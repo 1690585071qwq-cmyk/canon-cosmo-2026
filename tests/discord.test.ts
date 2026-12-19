@@ -17,6 +17,24 @@ const teacher: Member = { user: { id: "1" }, roles: ["20"] },
   student: Member = { user: { id: "2" }, roles: [] },
   assistant: Member = { user: { id: "3" }, roles: ["30"] }
 const base = { application_id: "10", channel_id: exam.channel, guild_id: exam.space, token: "synthetic" }
+it("Discord · date and zone mismatches cannot become drafts or apparent corrections", async () => {
+  const { app, state, drafts } = scenario()
+  for (const [id, body] of [
+    ["811", "B 班 1 月 16 日 15:30。"],
+    ["812", "Section B starts at 15:30 UTC-5."],
+  ]) {
+    const msg = message(id, body)
+    const update = command(commands[1], msg)
+    expect(app.modal!(update)).toBeUndefined()
+    const denial = await app.handle(update)
+    expect(denial.content).toMatch(/date|time zone/i)
+    const lookup = await app.handle(command(commands[0], msg, student))
+    expect(lookup.content).not.toContain("Unconfirmed update")
+    expect(lookup.content).toMatch(/date|time zone/i)
+  }
+  expect(state().log).toHaveLength(0)
+  expect(drafts.size).toBe(0)
+})
 const message = (id: string, content: string, member = teacher): Message => ({
   id,
   content,
