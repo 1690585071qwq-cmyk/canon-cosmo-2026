@@ -1,8 +1,8 @@
 {
-  "revision": "ad3f665c53e66dfdc6b1a866d03d27819d6f9463",
-  "at": "2026-12-19T18:10:42.155000+00:00",
-  "passed": 88,
-  "total": 88,
+  "revision": "47ffe845627351d365ee916899bbb495b7a22830",
+  "at": "2026-12-19T18:18:51.373000+00:00",
+  "passed": 95,
+  "total": 95,
   "tests": {
     "boundaries.test.ts": [
       {
@@ -236,6 +236,10 @@
         "status": "passed"
       },
       {
+        "name": "Discord · admitting students at 15:30 cannot itself change the exam start",
+        "status": "passed"
+      },
+      {
         "name": "Discord · confirmed posts, versioned snapshot and private section choice",
         "status": "passed"
       },
@@ -293,6 +297,32 @@
       },
       {
         "name": "the suggested installation locks the selected guild and requests view and history only",
+        "status": "passed"
+      }
+    ],
+    "logistics.test.ts": [
+      {
+        "name": "accepts unambiguous, matching short dates in either order and in full-width characters",
+        "status": "passed"
+      },
+      {
+        "name": "rejects incompatible numeric dates and unresolved relative dates on both the read and write paths",
+        "status": "passed"
+      },
+      {
+        "name": "does not promote door, arrival, registration, closing or office-hour clocks to exam start times",
+        "status": "passed"
+      },
+      {
+        "name": "does not reinterpret an ambiguous afternoon or PM time as an early morning start",
+        "status": "passed"
+      },
+      {
+        "name": "withholds a logistics clock without suppressing an independent room change",
+        "status": "passed"
+      },
+      {
+        "name": "explicit exam times survive logistics in an adjacent sentence and preserve the original character span",
         "status": "passed"
       }
     ],

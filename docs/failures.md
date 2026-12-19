@@ -10,6 +10,12 @@ The [pre-fix sample](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree
 
 The [context checks](../src/extract/context.ts) now consider the exam date, time zone and wording. These are limited language rules. New phrasings can still be missed. The examples guided the fix, so the result measures regression coverage only.
 
+## The original 36 cases missed an arrival-time error
+
+A follow-up test used “Section B now meets in C309. Doors open at 15:30.” The old reader treated both the room and clock as corrections. In “B 班 1/16 15:30 考试。” the wrong exam date was missed. Four of five new test groups failed at [5f89034](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/5f890349207a5dc2064d2a18b9536d561f8cae04). A further test showed that full-width digits could make an afternoon time look like a morning start.
+
+[47ffe84](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/47ffe845627351d365ee916899bbb495b7a22830) excludes logistics clocks, checks short dates in both orders, and withholds ambiguous 12-hour times. It keeps the original text offsets for quotes. Rerun `npx vitest run tests/logistics.test.ts` for [all six groups](../tests/logistics.test.ts) and `npx playwright test checks` for [the browser path](../tests/browser/checks.spec.ts). A start and a door time in one unclear clause can both be withheld. Give staff a separate, explicit exam-start sentence.
+
 ## A manual edit could still show the draft’s old time
 
 In Teacher tools, overwrite the sample time with 18:35 and open the preview. The earlier UI displayed the abandoned 15:30 suggestion as if it were a quote. The sample now preselects fields without inventing a quoted source. A full post that repeats the existing room and materials changes just the time. Both unchanged fields retain their decision IDs. The same [fix](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/91372096062c97f89126c28ae98adb15321f91eb) includes [three browser checks](../tests/browser/checks.spec.ts), including a wrong-date guard.

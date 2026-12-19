@@ -24,13 +24,13 @@ An unverified rumor leaves the plan alone. A newer teacher notice can raise a wa
 
 ## How I built it
 
-The Next.js and React sandbox shares its TypeScript rules with a Discord connector. Each section has separate histories for time, room and materials. A correction names the earlier decision it replaces. That lets the system rebuild the plan even if a copy of an older record arrives last. The connector checks roles, rechecks the original post at confirmation and saves the decision in a PostgreSQL transaction.
+The web sandbox and Discord connector share TypeScript rules. Each section has separate histories for time, room and materials. A correction names the earlier decision it replaces. That lets the system rebuild the plan even if a copy of an older record arrives last. The connector checks roles, rechecks the original post at confirmation and saves the decision in a PostgreSQL transaction.
 
 A saved pin has a history number. Canon rebuilds that snapshot and compares the body before checking it against current decisions. It cannot verify the sender or when a copy was made. A person still reviews and edits the pin.
 
 ## What went wrong
 
-A teacher asking “Section B starts at 15:30?” could trigger a misleading warning. On [36 fixed English and Chinese examples](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/notices.json), the first version gave 11 false alerts on 24 controls. Checking dates, time zones and tentative language brought that to zero on the same controls, while preserving all 12 intended alerts. These examples guided development. Unfamiliar wording can still fail.
+A teacher asking “Section B starts at 15:30?” could trigger a misleading warning. On [36 fixed English and Chinese examples](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/notices.json), the first version gave 11 false alerts on 24 controls. Checking dates, time zones and tentative language brought that to zero on the same controls, while preserving all 12 intended alerts. A later check caught another mistake. A 15:30 door opening could be read as the exam start. It now leaves the start alone. These examples guided development, so unfamiliar wording can still fail.
 
 ## What you can verify
 
@@ -44,7 +44,7 @@ No participants have been enrolled. A class pilot, student outcomes and maintena
 
 ## AI and credits
 
-The written plan and synthetic scenario preceded the event. This is a solo entry. I chose the scope and evaluation goal. During the build window I used OpenAI Codex extensively for design review, implementation, testing, debugging, public project comparisons, deployment, documentation and video production. The English narration uses a synthetic Kokoro voice. The app makes no runtime model calls. Local rules suggest fields and authorized staff review changes.
+The written plan and synthetic scenario preceded the event. I selected the scope and evaluation goal for this solo entry. During the build window I used OpenAI Codex extensively for design review, implementation, testing, debugging, public project comparisons, deployment, documentation and video production. The English narration uses a synthetic Kokoro voice. The app makes no runtime model calls. Local rules suggest fields and authorized staff review changes.
 
 [OpenEvents](https://devpost.com/software/openevents) compares event evidence by field. [Quad](https://devpost.com/software/quad-tqhwdg) tracks campus event revisions. My focus is the same class repost across sections, including a correct value with an outdated citation. [Comparison and search limits](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/related.md) · [Code and tool credits](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026#authorship-and-credits) · [Captioned demo](https://canon-cosmo-2026.vercel.app/demo).
 

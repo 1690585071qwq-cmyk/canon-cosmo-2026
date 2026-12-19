@@ -48,7 +48,7 @@ npm run start -- -p 3188 -H 127.0.0.1
 
 Open [localhost:3188](http://127.0.0.1:3188). For development use `npm run dev`. With a production build, `npm run test:e2e` reuses a local server on port 3188 or starts one. If the configured Edge installation is absent, run `npx playwright install chromium` first.
 
-**Reproduced** on 20 December 2026 (UTC+8) from a fresh public clone without an environment file. 88 Vitest cases passed. All 25 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
+**Reproduced** on 20 December 2026 (UTC+8) from a fresh public clone without an environment file. 95 Vitest cases passed. All 26 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
 
 ### Take an offline copy
 
