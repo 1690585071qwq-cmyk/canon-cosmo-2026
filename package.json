@@ -16,7 +16,8 @@
     "db:init": "tsx scripts/migrate.ts",
     "format": "prettier --write src tests scripts",
     "bot": "tsx scripts/gateway.ts",
-    "roles": "tsx scripts/roles.ts"
+    "roles": "tsx scripts/roles.ts",
+    "study": "tsx scripts/study.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

@@ -68,7 +68,7 @@ export function extract(text: string): Parse {
   }
   unique(
     "room",
-    /\b(?:room\s+([a-z]\d{2,4})|hall\s+[a-z\d]+|(?:room|lab|building)\s+[a-z]?\d{1,4}|[a-z]\d{2,4})\b|(?:机房|实验室|[东西南北]楼|教室)\s*\d{1,4}/gi,
+    /\b(?:room\s+([a-z]\d{2,4})|hall\s+[a-z\d]+|(?:room|lab|building|east|west)\s+[a-z]?\d{1,4}|[a-z]\d{2,4})\b|(?:机房|实验室|[东西南北]楼|教室)\s*\d{1,4}/gi,
   )
   unique(
     "bring",
