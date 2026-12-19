@@ -1,3 +1,4 @@
+import { resemblesPin, inspectPin, unmatchedPin, auditNote, nonOriginal } from "../core/pin"
 import { noticeConcern } from "../extract/context"
 import { extract, otherExam } from "../extract"
 import {
@@ -32,6 +33,7 @@ const wrongEvent = "This channel is for the CS101 midterm only. Check the course
 const restricted =
   "Use a short, text-only announcement for this exam (up to 500 characters). No attachments or forwarded material."
 function noticeError(m: Message, c: Settings) {
+  if (resemblesPin(m.content)) return nonOriginal
   const concern = noticeConcern(m.content, c.course.date)
   if (concern) return concern.message
   if (otherExam(m.content)) return wrongEvent
@@ -228,6 +230,32 @@ export function handler(
       const m = target(i)
       if (!m) throw new RuleError("Select an accessible original message.")
       if (data?.name === commands[0]) {
+        const copy = m.message_snapshots?.[0]?.message.content ?? m.content
+        if (resemblesPin(copy ?? "")) {
+          const report = inspectPin(await store.get(), copy)
+          if (!report) return { content: unmatchedPin }
+          const changes = report.differences.map((r) => {
+            const reason =
+              r.status === "newSource"
+                ? "New source"
+                : r.status === "changed"
+                  ? "Value changed"
+                  : r.status === "settled"
+                    ? "Now confirmed"
+                    : "Ask the lead"
+            return "Section " + r.name + " · " + reason + " · " + safe(r.was) + " → " + safe(r.now)
+          })
+          return {
+            content: [
+              "**Saved pin · " + report.matches + " / " + report.rows.length + " answers still match**",
+              ...changes,
+              changes.length
+                ? "Review the current summary with staff."
+                : "All six references match too.",
+              auditNote,
+            ].join("\n"),
+          }
+        }
         // Only the context-menu target is guaranteed by the message-content exception.
         // Supply both sections now, without relying on a second REST fetch.
         const { state, src } = await readSelected(m)

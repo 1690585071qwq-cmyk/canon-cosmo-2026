@@ -109,6 +109,33 @@ function scenario() {
   }
   return { app, posts, drafts, start, state: () => s }
 }
+it("Discord · saved pins are checked privately and cannot be recycled as updates", async () => {
+  const { app, start, drafts, state } = scenario()
+  const write = async (id: string, text: string, v: Record<string, string>) => {
+    const draft = await start(message(id, text), teacher, v)
+    return (await app.handle(click(button(draft)))).content
+  }
+  const copy = await write("100", M1.text, {
+    section: "AB",
+    time: "14:00",
+    room: "Hall A",
+    bring: "one A4 sheet",
+  })
+  await write("300", M3.text, { section: "B", time: "16:00" })
+  const lookup = async (text: string) =>
+    app.handle(command(commands[0], message("450", text, student), student))
+  expect((await lookup(copy)).content).toMatch(/5 \/ 6[\s\S]*B · Time · Value changed/)
+  await write("600", M6.text, { section: "B", time: "14:00" })
+  const refs = await lookup(copy.slice(copy.indexOf("CS101")))
+  expect(refs.content).toMatch(/6 \/ 6[\s\S]*New source[\s\S]*Ref 1[\s\S]*Ref 3/)
+  expect(refs.components).toBeUndefined()
+  expect((await lookup(copy.replace("A4", "A3"))).content).toContain("Cannot match")
+  const m = command(commands[1], message("470", copy))
+  expect(app.modal!(m)).toBeUndefined()
+  expect((await app.handle(m)).content).toContain("original notice")
+  expect(state().log).toHaveLength(3)
+  expect(drafts.size).toBe(3)
+})
 it("Discord · confirmed posts, versioned snapshot and private section choice", async () => {
   const { app, start, posts, state, drafts } = scenario()
   for (const [post, who, values] of [

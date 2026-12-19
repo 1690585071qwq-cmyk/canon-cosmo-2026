@@ -17,6 +17,7 @@ import {
   type Field,
 } from "./model"
 import { replay } from "./replay"
+import { resemblesPin, nonOriginal } from "./pin"
 
 export class RuleError extends Error {}
 function requireRule(ok: unknown, message: string): asserts ok {
@@ -62,6 +63,7 @@ export function preview(state: State, d: Draft): Proposal {
     intent !== "flag" || (source.kind === "official" && changes.length === 1 && !source.reference),
     "Choose one field from your own official post.",
   )
+  requireRule(!resemblesPin(source.text), nonOriginal)
   const concern = noticeConcern(source.text, state.course.date)
   if (concern) throw new RuleError(concern.message)
   requireRule(

@@ -130,32 +130,44 @@ export function check(state: State, source: Source, section: Section, override?:
     return result("unverified")
   })
 }
+// Labels are stable within a snapshot. Do not expose Discord interaction IDs or
+// collapse distinct decisions with the same prefix.
+export function decisionLabel(state: State, recordId: string) {
+  return /^[DURC]\d+$/.test(recordId)
+    ? recordId
+    : "Ref " + (state.log.findIndex((r) => r.id === recordId) + 1)
+}
 export function summary(state: State, at: string, targets: readonly Section[] = sections) {
   const { course } = state
   const lines = [course.label + " · " + course.date + " · UTC+8"]
+  const sources = new Map<string, string>()
   for (const s of targets) {
-    lines.push(
-      "Section " +
-        s +
-        " · " +
-        fields
-          .map((f) => {
-            const c = state.cells[slot(s, f)]
-            const p = c.current
-            if (c.status === "hold") return label[f] + " on hold — contact the course lead"
-            if (!p || c.status !== "confirmed") return label[f] + " awaiting evidence"
-            const r = p.record
-            const ref =
-              visible(p, targets) && r.source.url
-                ? r.source.url
-                : r.actor.role + " " + timeLabel(r.confirmed) + " · " + r.id.slice(0, 8)
-            return label[f] + " " + display(p.entry.value) + " (" + ref + ")"
-          })
-          .join(" · "),
-    )
+    const values = fields.map((f) => {
+      const cell = state.cells[slot(s, f)],
+        proof = cell.current
+      if (cell.status === "hold") return label[f] + " on hold — contact the course lead"
+      if (cell.status !== "confirmed" || !proof) return label[f] + " awaiting evidence"
+      const r = proof.record,
+        name = decisionLabel(state, r.id)
+      const link = visible(proof, targets) && r.source.url ? " · " + r.source.url : ""
+      sources.set(name, name + " · " + r.actor.role + " · " + timeLabel(r.confirmed) + link)
+      return (
+        label[f] +
+        " " +
+        display(proof.entry.value) +
+        " (" +
+        name +
+        (proof.entry.manual ? " · manual" : "") +
+        ")"
+      )
+    })
+    lines.push("Section " + s + " · " + values.join(" · "))
   }
+  const checkpoint =
+    targets.length === 2 && targets[0] === "A" && targets[1] === "B" ? " #" + state.log.length : ""
   return [
     ...lines,
-    "Snapshot generated " + timeLabel(at) + " UTC+8. Review and update the pin manually.",
+    ...sources.values(),
+    "Canon snapshot" + checkpoint + " · " + timeLabel(at) + " UTC+8. Review before pinning.",
   ].join("\n")
 }

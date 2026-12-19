@@ -10,6 +10,7 @@ import {
   CircleHelp,
   MessagesSquare,
   FileClock,
+  ListChecks,
   GitPullRequestArrow,
   ArrowLeft,
   BookOpen,
@@ -20,11 +21,12 @@ import {
 import { type Proposal, type State, sections, slot } from "../core/model"
 import { M4, M5, N1, initial } from "../demo/scenario"
 import { Brand, Plane, History, Pin as Summary, Guide, repo } from "./Pieces"
+import PinReview from "./PinReview"
 import Compare from "./Compare"
 import Comparison, { type View } from "./Comparison"
 import Editor, { type Mode } from "./Editor"
 
-type Dialog = Mode | "pin" | "saved" | "guide" | "history" | "compare"
+type Dialog = Mode | "pin" | "saved" | "guide" | "history" | "compare" | "audit"
 type Branch = "missed" | "conflict"
 const begin = (): View => ({ section: "A", state: initial(), source: M4 })
 
@@ -33,6 +35,11 @@ export default function Sandbox() {
   const [other, setOther] = useState<View>()
   const [branch, setBranch] = useState<Branch>()
   const [modal, show] = useState<Dialog>()
+  const [pastedPin, setPastedPin] = useState<string>()
+  function audit(text?: string) {
+    setPastedPin(text)
+    show("audit")
+  }
   const [serial, refresh] = useState(0)
   const current = other ?? main
   const { state, section, source } = current
@@ -57,6 +64,17 @@ export default function Sandbox() {
     show(p.intent === "flag" ? undefined : "saved")
   }
   const close = () => show(undefined)
+  const pinActions = (
+    <div className="pinActions">
+      <button className="link" onClick={() => audit()}>
+        <ListChecks /> Check a saved pin
+      </button>
+      <button className="link" onClick={() => show("pin")}>
+        <Pin />
+        Pin summary
+      </button>
+    </div>
+  )
   const time = state.cells["B.time"]
   const start = () => {
     window.scrollTo({ top: 0, behavior: "instant" })
@@ -213,10 +231,7 @@ export default function Sandbox() {
           <section className="examples">
             <div className="exampleHead">
               <h2>Try another scenario</h2>
-              <button className="link" onClick={() => show("pin")}>
-                <Pin />
-                Pin summary
-              </button>
+              {pinActions}
             </div>
             <div className="scenarioGrid">
               <button
@@ -267,12 +282,7 @@ export default function Sandbox() {
             </div>
           </section>
         )}
-        {branch && (
-          <button className="link" onClick={() => show("pin")}>
-            <Pin />
-            Pin summary
-          </button>
-        )}
+        {branch && pinActions}
       </main>
       <footer className="wrap foot">
         <span>Canon · Cosmo Hacks 2026</span>
@@ -293,18 +303,21 @@ export default function Sandbox() {
         </div>
       </footer>
       {modal === "compare" ? (
-        <Compare view={current} close={close} edit={() => show("publish")} />
+        <Compare view={current} close={close} edit={() => show("publish")} audit={() => audit()} />
+      ) : modal === "audit" ? (
+        <PinReview state={state} close={close} current={() => show("pin")} initialText={pastedPin} />
       ) : modal === "history" ? (
         <History state={state} close={close} />
       ) : modal === "guide" ? (
         <Guide close={close} />
       ) : modal === "saved" || modal === "pin" ? (
-        <Summary state={state} close={close} success={modal === "saved"} />
+        <Summary state={state} close={close} audit={() => audit()} success={modal === "saved"} />
       ) : modal ? (
         <Editor
           mode={modal}
           view={current}
           close={close}
+          inspectCopy={audit}
           save={save}
           race={(state) => update({ state })}
           compare={(source, section, override) => {

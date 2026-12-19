@@ -104,10 +104,12 @@ export default function Compare({
   view,
   close,
   edit,
+  audit,
 }: {
   view: View
   close: () => void
   edit: () => void
+  audit: () => void
 }) {
   const { source, state, override } = view
   const [field, setField] = useState<Field>("time")
@@ -166,7 +168,10 @@ export default function Compare({
           <pre className="pin">{summary(state, at)}</pre>
         </details>
       </div>
-      <footer>
+      <footer className="trailActions">
+        <button className="link" onClick={audit}>
+          Check a saved pin
+        </button>
         <button className="btn" onClick={close}>
           Done
         </button>

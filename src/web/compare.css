@@ -1,3 +1,125 @@
+.pinActions,
+.auditCount,
+.auditDiff,
+.auditDiff > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.exampleHead {
+  flex-wrap: wrap;
+  gap: 5px 18px;
+}
+main > .pinActions {
+  margin: 18px 0;
+}
+.pinActions .link {
+  min-height: 36px;
+  font-size: 14px;
+}
+.pinActions svg {
+  width: 16px;
+}
+.trailActions > .link {
+  margin-right: auto;
+  min-height: 36px;
+}
+.pinAudit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.earlierPin summary {
+  font-weight: 600;
+  color: #314ac5;
+  min-height: 28px;
+}
+.earlierPin pre.pin {
+  font-size: 13px;
+}
+.auditCount {
+  background: #eff2ff;
+  border: 1px solid #dfe5f9;
+  color: #243bc2;
+  border-radius: 14px;
+  padding: 18px;
+}
+.auditCount.complete {
+  background: #ebfaf3;
+  color: #086948;
+  border-color: #c8eee0;
+}
+.auditCount strong {
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  font-variant-numeric: tabular-nums;
+}
+.auditCount > div {
+  flex: 1 1 210px;
+}
+.auditCount b {
+  font-size: 17px;
+}
+.auditCount p {
+  font-size: 14px;
+  color: #454e69;
+  margin-top: 3px;
+}
+.auditDiff {
+  justify-content: space-between;
+  border: 1px solid #dce1ef;
+  border-radius: 13px;
+  padding: 14px 17px;
+  font-size: 14px;
+}
+.auditDiff > div {
+  gap: 7px;
+  flex-basis: 100%;
+  font-size: 16px;
+  color: #505b72;
+}
+.auditDiff strong {
+  color: #243bc2;
+}
+.auditDiff svg {
+  width: 16px;
+}
+@media (max-width: 500px) {
+  .pinActions {
+    gap: 5px 12px;
+  }
+  .pinActions svg {
+    display: none;
+  }
+  .pinActions .link {
+    font-size: 13px;
+  }
+  .trailActions > .link {
+    font-size: 13px;
+  }
+  .modalBody .trailActions {
+    gap: 4px 10px;
+  }
+  .auditCount,
+  .auditDiff {
+    padding: 12px;
+  }
+  .auditCount strong {
+    font-size: 28px;
+  }
+  .auditDiff > div {
+    font-size: 14px;
+  }
+  .modalBody:has(.pinAudit) select {
+    padding-inline: 6px;
+    min-width: 0;
+  }
+  .modalBody:has(.pinAudit) .btn svg {
+    display: none;
+  }
+}
 .chooser {
   min-width: 348px;
 }

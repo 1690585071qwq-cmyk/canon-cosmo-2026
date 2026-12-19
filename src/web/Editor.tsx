@@ -8,6 +8,7 @@ import {
   RotateCcw,
   ChevronLeft,
 } from "lucide-react"
+import { resemblesPin } from "../core/pin"
 import { noticeConcern } from "../extract/context"
 import { clockPattern, extract, otherExam, same } from "../extract"
 import { preview, commit } from "../core/write"
@@ -33,6 +34,7 @@ import { Modal, Quote } from "./Pieces"
 export type Mode = "check" | "publish" | "flag" | "resolve" | "sync"
 type Props = {
   mode: Mode
+  inspectCopy: (text: string) => void
   view: View
   close: () => void
   compare: (src: Source, s: Section, values: Values) => void
@@ -67,7 +69,7 @@ const now = () => new Date().toISOString()
 function currentTime(state: State) {
   return state.cells["B.time"].current?.entry.value
 }
-export default function Editor({ mode, view, close, compare, save, race }: Props) {
+export default function Editor({ mode, view, close, compare, save, race, inspectCopy }: Props) {
   const { state } = view
   const check = mode === "check",
     resolve = mode === "resolve",
@@ -97,6 +99,7 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
   const act = flag ? "flag" : resolve ? "resolve" : "publish"
   const sourceValues = extract(text).values
   const concern = noticeConcern(text, state.course.date)
+  const pinMode = editable && resemblesPin(text)
   const denied = (f: Field) =>
     !check && scope.some((s) => !permitted(who, state.course, slot(s, f), act))
   const confirmText = flag ? "Confirm discrepancy" : resolve ? "Confirm resolution" : "Confirm update"
@@ -137,6 +140,7 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
   function prepare() {
     setError("")
     try {
+      if (check && pinMode) return inspectCopy(text)
       if (concern && (!check || concern.kind !== "wording")) throw Error(concern.message)
       if (otherExam(text))
         throw Error("This looks like a different exam. Check the course or edit the message.")
@@ -356,149 +360,161 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
           />
         </label>
       )}
-      {mode === "publish" && source.id === "Teacher draft" && (
-        <p className="sub">
-          A sample edit is ready for Section B. Adjust the fields or paste a notice to replace it.
+      {pinMode ? (
+        <p className={check ? "sub" : "danger"}>
+          {check
+            ? "Canon snapshot detected. Check all six fields against saved decisions."
+            : "A saved pin is not an original notice. Paste a staff announcement or clear the text."}
         </p>
-      )}
-      {editable && concern && (!check || concern.kind !== "wording") && (
-        <p className="danger">{concern.message}</p>
-      )}
-      {editable && manual && text && <div className="quoted">{text}</div>}
-      {mode === "publish" && (
-        <button className="link" onClick={restore} disabled={currentTime(state) === "14:00"}>
-          <RotateCcw />
-          Restore 14:00 for B
-        </button>
-      )}
-      {check && (
-        <button className="link" onClick={() => fill(M5.text, M5)}>
-          Try a 17:00 rumor
-        </button>
-      )}
-      {!editable && !resolve && (
-        <div className="quoted">
-          <Quote source={source} />
-        </div>
-      )}
-      {editable && warnings.some((w) => !w.startsWith("Select")) && (
-        <p className="sub">
-          {warnings.filter((w) => !w.startsWith("Select")).join(" ")} Use Edit fields to complete the
-          check.
-        </p>
-      )}
-      <div className="formGrid">
-        <label>
-          Event
-          <select value={event} onChange={(e) => setEvent(e.target.value)}>
-            <option value="">Choose event</option>
-            <option value="midterm">CS101 midterm</option>
-          </select>
-        </label>
-        <label>
-          Section
-          <select
-            value={scope.join("")}
-            disabled={!editable}
-            onChange={(e) => setScope(e.target.value.split("") as Section[])}
-          >
-            <option value="">Choose section</option>
-            <option value="A">Section A</option>
-            <option value="B">Section B</option>
-            {!check && <option value="AB">Both sections</option>}
-          </select>
-        </label>
-      </div>
-      <p className="sub">Friday, January 15, 2027 · UTC+8</p>
-      {resolve ? (
-        <fieldset>
-          <legend>Choose the confirmed time for B</legend>
-          {[head.current!, ...head.disputes].map((x) => (
-            <label className="choice" key={x.record.id}>
-              <input
-                type="radio"
-                name="ruling"
-                checked={values.time === x.entry.value}
-                onChange={() => setValues({ time: x.entry.value })}
-              />
-              {x.entry.value} · {x.record.source.id} · {x.record.actor.role}
-            </label>
-          ))}
-        </fieldset>
       ) : (
-        <fieldset>
-          <legend>{check ? "Fields to compare" : "Only selected fields will change"}</legend>
-          {(editable ? fields : (["time"] as Field[])).map((f) => (
-            <div key={f}>
-              <div className="editRow">
-                <label className="choice">
+        <>
+          {mode === "publish" && source.id === "Teacher draft" && (
+            <p className="sub">
+              A sample edit is ready for Section B. Adjust the fields or paste a notice to replace it.
+            </p>
+          )}
+          {editable && concern && (!check || concern.kind !== "wording") && (
+            <p className="danger">{concern.message}</p>
+          )}
+          {editable && manual && text && <div className="quoted">{text}</div>}
+          {mode === "publish" && (
+            <button className="link" onClick={restore} disabled={currentTime(state) === "14:00"}>
+              <RotateCcw />
+              Restore 14:00 for B
+            </button>
+          )}
+          {check && (
+            <button className="link" onClick={() => fill(M5.text, M5)}>
+              Try a 17:00 rumor
+            </button>
+          )}
+          {!editable && !resolve && (
+            <div className="quoted">
+              <Quote source={source} />
+            </div>
+          )}
+          {editable && warnings.some((w) => !w.startsWith("Select")) && (
+            <p className="sub">
+              {warnings.filter((w) => !w.startsWith("Select")).join(" ")} Use Edit fields to complete the
+              check.
+            </p>
+          )}
+          <div className="formGrid">
+            <label>
+              Event
+              <select value={event} onChange={(e) => setEvent(e.target.value)}>
+                <option value="">Choose event</option>
+                <option value="midterm">CS101 midterm</option>
+              </select>
+            </label>
+            <label>
+              Section
+              <select
+                value={scope.join("")}
+                disabled={!editable}
+                onChange={(e) => setScope(e.target.value.split("") as Section[])}
+              >
+                <option value="">Choose section</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                {!check && <option value="AB">Both sections</option>}
+              </select>
+            </label>
+          </div>
+          <p className="sub">Friday, January 15, 2027 · UTC+8</p>
+          {resolve ? (
+            <fieldset>
+              <legend>Choose the confirmed time for B</legend>
+              {[head.current!, ...head.disputes].map((x) => (
+                <label className="choice" key={x.record.id}>
                   <input
-                    type="checkbox"
-                    disabled={!editable}
-                    checked={selected.includes(f)}
-                    onChange={(e) => choose(f, e.target.checked)}
+                    type="radio"
+                    name="ruling"
+                    checked={values.time === x.entry.value}
+                    onChange={() => setValues({ time: x.entry.value })}
                   />
-                  {label[f]}
+                  {x.entry.value} · {x.record.source.id} · {x.record.actor.role}
                 </label>
-                <input
-                  type="text"
-                  autoComplete="off"
-                  aria-label={label[f] + " value"}
-                  maxLength={f === "time" ? 5 : 80}
-                  disabled={!editable || clear.includes(f)}
-                  placeholder={f === "time" ? "HH:mm" : "Enter " + label[f].toLowerCase()}
-                  value={values[f] ?? ""}
-                  onChange={(e) => {
-                    setValues({ ...values, [f]: e.target.value })
-                    choose(f, !!e.target.value)
-                  }}
-                />
-                {mode === "publish" && f !== "time" && (
-                  <label className="choice clear">
+              ))}
+            </fieldset>
+          ) : (
+            <fieldset>
+              <legend>{check ? "Fields to compare" : "Only selected fields will change"}</legend>
+              {(editable ? fields : (["time"] as Field[])).map((f) => (
+                <div key={f}>
+                  <div className="editRow">
+                    <label className="choice">
+                      <input
+                        type="checkbox"
+                        disabled={!editable}
+                        checked={selected.includes(f)}
+                        onChange={(e) => choose(f, e.target.checked)}
+                      />
+                      {label[f]}
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={clear.includes(f)}
+                      type="text"
+                      autoComplete="off"
+                      aria-label={label[f] + " value"}
+                      maxLength={f === "time" ? 5 : 80}
+                      disabled={!editable || clear.includes(f)}
+                      placeholder={f === "time" ? "HH:mm" : "Enter " + label[f].toLowerCase()}
+                      value={values[f] ?? ""}
                       onChange={(e) => {
-                        setClear(e.target.checked ? [...clear, f] : clear.filter((x) => x !== f))
-                        choose(f, e.target.checked || !!values[f])
+                        setValues({ ...values, [f]: e.target.value })
+                        choose(f, !!e.target.value)
                       }}
                     />
-                    Clear
-                  </label>
-                )}
-              </div>
-              {selected.includes(f) && denied(f) && (
-                <small className="danger">
-                  No permission to change {label[f].toLowerCase()}. Uncheck it.
-                </small>
-              )}
-              {selected.includes(f) && sourceValues[f] && sourceValues[f] !== values[f] && (
-                <small>Original · {sourceValues[f]} — your entry will be marked manual.</small>
-              )}
-            </div>
-          ))}
-        </fieldset>
-      )}
-      {(flag || resolve) && (
-        <label>
-          Reason
-          <textarea
-            rows={2}
-            value={reason}
-            maxLength={300}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="What did you verify?"
-          />
-        </label>
+                    {mode === "publish" && f !== "time" && (
+                      <label className="choice clear">
+                        <input
+                          type="checkbox"
+                          checked={clear.includes(f)}
+                          onChange={(e) => {
+                            setClear(e.target.checked ? [...clear, f] : clear.filter((x) => x !== f))
+                            choose(f, e.target.checked || !!values[f])
+                          }}
+                        />
+                        Clear
+                      </label>
+                    )}
+                  </div>
+                  {selected.includes(f) && denied(f) && (
+                    <small className="danger">
+                      No permission to change {label[f].toLowerCase()}. Uncheck it.
+                    </small>
+                  )}
+                  {selected.includes(f) && sourceValues[f] && sourceValues[f] !== values[f] && (
+                    <small>Original · {sourceValues[f]} — your entry will be marked manual.</small>
+                  )}
+                </div>
+              ))}
+            </fieldset>
+          )}
+          {(flag || resolve) && (
+            <label>
+              Reason
+              <textarea
+                rows={2}
+                value={reason}
+                maxLength={300}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="What did you verify?"
+              />
+            </label>
+          )}
+        </>
       )}
       {errorUI}
       <footer>
         <button className="btn" onClick={close}>
           Cancel
         </button>
-        <button className="btn primary" onClick={prepare}>
+        <button className="btn primary" disabled={pinMode && !check} onClick={prepare}>
           {check
-            ? "Check only"
+            ? pinMode
+              ? "Check saved pin"
+              : "Check only"
             : flag
               ? "Preview discrepancy"
               : resolve

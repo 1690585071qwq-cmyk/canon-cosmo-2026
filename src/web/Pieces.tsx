@@ -3,7 +3,7 @@ import {
   Check,
   Copy,
   X,
-  RotateCcw,
+  ListChecks,
   BookOpen,
   ArrowRightLeft,
   GraduationCap,
@@ -161,7 +161,17 @@ export function ProofText({ proof, section }: { proof: Proof; section: Section }
     </div>
   )
 }
-export function Pin({ state, close, success }: { state: State; close: () => void; success: boolean }) {
+export function Pin({
+  state,
+  close,
+  success,
+  audit,
+}: {
+  state: State
+  close: () => void
+  success: boolean
+  audit: () => void
+}) {
   const [stamp] = useState(() => new Date().toISOString())
   const [copied, copy] = useState("Copy summary")
   const [target, setTarget] = useState("Both")
@@ -190,8 +200,12 @@ export function Pin({ state, close, success }: { state: State; close: () => void
       </label>
       <pre className="pin">{text}</pre>
       <p className="sub">
-        Review the audience before sharing. Copying does not post or update a pinned message.
+        Review the audience before sharing. Copying does not post or update a pinned message.{" "}
+        {target !== "Both" && "Only two-section summaries can be checked later."}
       </p>
+      <button type="button" className="link" onClick={audit}>
+        Check a saved pin
+      </button>
       <footer>
         <button className="btn" onClick={close}>
           Done
@@ -283,9 +297,9 @@ export function Guide({ close }: { close: () => void }) {
       "Choose Restore 14:00 in Teacher tools and confirm. Open Compare sections. Which decision puts each class at 14:00?",
     ],
     [
-      RotateCcw,
-      "Reset or explore",
-      "Reset returns to the first repost. Each risk example starts with its own copy of the course.",
+      ListChecks,
+      "Check a saved pin",
+      "Open the pin from before the change. All six answers match again. Can you find which reference is out of date?",
     ],
   ] as const
   return (
