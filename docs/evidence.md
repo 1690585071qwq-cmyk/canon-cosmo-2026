@@ -2,7 +2,7 @@
 
 [Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
 
-**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/7fd7727e1a19a7fd47ad123154b1ca3f444a1d98)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
+**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/96213010d96d8055fa438710b94795a9fb53e690)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
 
 ## A short independent check
 
@@ -37,10 +37,12 @@ The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Ed
 | Command after `npm ci` | Result |
 |---|---|
 | `npm run typecheck` and `npm run build` | Passed |
-| `npm test` | 68/68 across seven files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
-| `npm run test:e2e` | 13/13 on the local production build, on a fresh anonymous clone and on the public deployment. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, two axe scans, both study clocks and the video player. |
+| `npm test` | 71/71 across eight files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
+| `npm run test:e2e` | [15/15](browser.json) on the local production build, on a fresh anonymous clone and on the public deployment. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, axe scans, both study clocks, private export review and the video player. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
 | `npm run test:transport` | Signed local HTTP interactions, 4 decisions in PostgreSQL, signature rejection, PING, private deferrals and restoration passed. [Full local timings](transport.json) |
+
+The [browser report](browser.json) is from an unauthenticated production run. A new clone with no environment file also passed installation, type checking, tests and build. The transport sample was recorded at [7fd7727](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/7fd7727e1a19a7fd47ad123154b1ca3f444a1d98). The subsequent changes concern study reporting and documentation.
 
 The HTTP test starts a fresh production Next.js server on loopback. The home page is reachable before the first interaction. A fresh signing key and [simulated Discord REST](../tests/fixtures/discord-loopback.cjs) keep it isolated. Times below run from local POST initiation to initial response and to interception of the final edit. These are single-run observations, with no remote network or cloud cold start.
 

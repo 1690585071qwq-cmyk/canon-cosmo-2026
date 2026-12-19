@@ -1,0 +1,101 @@
+{
+  "revision": "96213010d96d8055fa438710b94795a9fb53e690",
+  "url": "https://canon-cosmo-2026.vercel.app",
+  "at": "2026-12-19T17:19:30.158Z",
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "flaky": 0,
+  "tests": [
+    {
+      "spec": "review.spec.ts",
+      "case": "facilitator review · local-only aggregate, privacy, denominators and invalid files",
+      "passed": true,
+      "durationMs": 3882
+    },
+    {
+      "spec": "review.spec.ts",
+      "case": "scope guard, ambiguous exam and simultaneous room changes stay recoverable",
+      "passed": true,
+      "durationMs": 2075
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T2–T4 · switch, open exact evidence by keyboard, rumor and restore",
+      "passed": true,
+      "durationMs": 3609
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "judge challenge · arbitrary edit, re-forward, restore, reset, no network and isolated tabs",
+      "passed": true,
+      "durationMs": 2333
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T5 · TA must deselect time before publishing a room",
+      "passed": true,
+      "durationMs": 1766
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T6 · normal interface resolves to 15:00 in a disposable branch",
+      "passed": true,
+      "durationMs": 1922
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T6 · normal interface resolves to 16:00 in a disposable branch",
+      "passed": true,
+      "durationMs": 2065
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T7 + T10 · stale preview and failed save offer no updated pin, retry is safe",
+      "passed": true,
+      "durationMs": 1848
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "T9 · old copy, selected new post, confirm and exit",
+      "passed": true,
+      "durationMs": 1887
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "manual fallback · Mandarin, keyboard and narrow viewport",
+      "passed": true,
+      "durationMs": 1817
+    },
+    {
+      "spec": "sandbox.spec.ts",
+      "case": "accessible main and source panel",
+      "passed": true,
+      "durationMs": 2443
+    },
+    {
+      "spec": "study.spec.ts",
+      "case": "study · equal chat, locked plan, independent verification, export and no practice results",
+      "passed": true,
+      "durationMs": 2530
+    },
+    {
+      "spec": "study.spec.ts",
+      "case": "study · both timers expire and move forward",
+      "passed": true,
+      "durationMs": 1720
+    },
+    {
+      "spec": "study.spec.ts",
+      "case": "maintenance · six independent steps, deliberate rework and restored citations",
+      "passed": true,
+      "durationMs": 2613
+    },
+    {
+      "spec": "video.spec.ts",
+      "case": "anonymous video and chapter controls are playable, end card leads into the challenge",
+      "passed": true,
+      "durationMs": 3799
+    }
+  ]
+}

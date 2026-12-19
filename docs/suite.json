@@ -1,8 +1,8 @@
 {
-  "revision": "7fd7727e1a19a7fd47ad123154b1ca3f444a1d98",
-  "at": "2026-12-19T17:05:23.975000+00:00",
-  "passed": 68,
-  "total": 68,
+  "revision": "96213010d96d8055fa438710b94795a9fb53e690",
+  "at": "2026-12-19T17:18:34.710000+00:00",
+  "passed": 71,
+  "total": 71,
   "tests": {
     "boundaries.test.ts": [
       {
@@ -263,6 +263,20 @@
       },
       {
         "name": "the suggested installation locks the selected guild and requests view and history only",
+        "status": "passed"
+      }
+    ],
+    "report.test.ts": [
+      {
+        "name": "an interrupted first step has no plan credit or timeout, an interrupted second step keeps the plan",
+        "status": "passed"
+      },
+      {
+        "name": "analysis rejects repeats, cross-assignment, invalid timestamps, missing attempts and inconsistent phases",
+        "status": "passed"
+      },
+      {
+        "name": "no raw answers, custom fields or codes survive aggregation and incomplete maintenance has no saving",
         "status": "passed"
       }
     ],

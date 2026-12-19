@@ -24,6 +24,7 @@ An accurate pin gives students a good answer. Canon adds a way to audit a repost
 
 - [Student exercise](https://canon-cosmo-2026.vercel.app/study) compares identical chat, search and accurate pins. Students lock a plan first, then find its source on a separate timer.
 - [Maintainer exercise](https://canon-cosmo-2026.vercel.app/study/maintain) counts manual pin edits, corrections and rework.
+- [Review local exports](https://canon-cosmo-2026.vercel.app/study/review) validates a round and computes paired outcomes, source success and maintenance costs in the browser. Keep exported files private.
 - [Protocol](docs/protocol.md) and [evidence](docs/evidence.md) keep planned research separate from engineering results. No human study or live classroom pilot has run.
 
 ## Run locally
@@ -42,7 +43,7 @@ npm run start -- -p 3188 -H 127.0.0.1
 
 Open [localhost:3188](http://127.0.0.1:3188). For development use `npm run dev`. With a production build, `npm run test:e2e` reuses a local server on port 3188 or starts one. If the configured Edge installation is absent, run `npx playwright install chromium` first.
 
-**Reproduced** on 20 December 2026 (UTC+8) from a fresh, anonymous clone. 68 Vitest cases passed. All 13 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
+**Reproduced** on 20 December 2026 (UTC+8) from a fresh, anonymous clone. 71 Vitest cases passed. All 15 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
 
 ## Follow the evidence in the code
 
