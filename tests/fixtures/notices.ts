@@ -1,0 +1,63 @@
+// Synthetic CS101 notices chosen for regression testing. The oracle is written by hand.
+// Each row is selected by a B student after M3. Only new, credible discrepancies qualify.
+import type { Field } from "../../src/core/model"
+type Writer = "Teacher" | "TA" | "Student"
+export type NoticeCase = readonly [
+  id: string,
+  writer: Writer,
+  text: string,
+  expected: Partial<Record<Field, string>>,
+]
+export const cases: readonly NoticeCase[] = [
+  ["P01", "Teacher", "Section B now starts at 15:30.", { time: "15:30" }],
+  ["P02", "Teacher", "B 班 1 月 15 日考试时间 9：05。", { time: "09:05" }],
+  [
+    "P03",
+    "Teacher",
+    "CS101 midterm, Friday, January 15, 2027. Section B at 18:25 UTC+8.",
+    { time: "18:25" },
+  ],
+  ["P04", "Teacher", "2027-01-15 · Section B starts at 17:10.", { time: "17:10" }],
+  ["P05", "TA", "Both sections now meet in Room 305.", { room: "Room 305" }],
+  ["P06", "TA", "两个班请到实验室 302。", { room: "实验室 302" }],
+  ["P07", "Teacher", "Section B may bring a calculator.", { bring: "calculator" }],
+  ["P08", "Teacher", "B 班请带学生证。", { bring: "学生证" }],
+  ["P09", "Teacher", "Section B meets at 09:45 in C309.", { time: "09:45", room: "C309" }],
+  [
+    "P10",
+    "Teacher",
+    "B 班 13:05 在教室 209，带校卡。",
+    { time: "13:05", room: "教室 209", bring: "校卡" },
+  ],
+  [
+    "P11",
+    "Teacher",
+    "All sections start at 12:00 and may bring two A4 sheets.",
+    { time: "12:00", bring: "two A4 sheets" },
+  ],
+  ["P12", "Teacher", "Section B returns to 14:00. This replaces my 16:00 update.", { time: "14:00" }],
+  ["N01", "Teacher", "Section B exam on Jan 16 at 15:30.", {}],
+  ["N02", "Teacher", "B 班 1 月 16 日考试时间 15:30。", {}],
+  ["N03", "Teacher", "Section B on 2027-02-15 at 15:30.", {}],
+  ["N04", "Teacher", "Section B on Saturday at 15:30.", {}],
+  ["N05", "Teacher", "B 班周六 15:30，在 C301。", {}],
+  ["N06", "Teacher", "Section B starts at 15:30 UTC-5.", {}],
+  ["N07", "Teacher", "Section B at 15:30 PST.", {}],
+  ["N08", "Teacher", "Section B starts at 15:30?", {}],
+  ["N09", "Teacher", "B 班 15:30 开考吗？", {}],
+  ["N10", "Teacher", "Section B may start at 15:30, pending approval.", {}],
+  ["N11", "Teacher", "B 班暂定 15:30，等通知。", {}],
+  ["N12", "Teacher", "Section A starts at 15:30.", {}],
+  ["N13", "Teacher", "CS102 midterm. Section B at 15:30.", {}],
+  ["N14", "Teacher", "B 班期末考试 15:30。", {}],
+  ["N15", "Teacher", "Tomorrow, Section B at 15:30.", {}],
+  ["N16", "Teacher", "Section B at 13:00 or 15:30.", {}],
+  ["N17", "Teacher", "B 班 25:00 开始。", {}],
+  ["N18", "Teacher", "Section B is not at 15:30.", {}],
+  ["N19", "Teacher", "Section B starts at 16:00 in B204.", {}],
+  ["N20", "Teacher", "Section B cannot bring a calculator.", {}],
+  ["N21", "TA", "Section B starts at 15:30.", {}],
+  ["N22", "Student", "Section B moves to D301 at 15:30.", {}],
+  ["N23", "Teacher", "The exam starts at 15:30.", {}],
+  ["N24", "Teacher", "Section B moves from C101 to C302.", {}],
+]
