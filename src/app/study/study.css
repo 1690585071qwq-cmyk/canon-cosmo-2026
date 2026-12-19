@@ -1,40 +1,204 @@
-.study{padding-bottom:45px}
-.labNav,.labTitle,.labHeading,.studyRow,.agree,.searchBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.labNav{padding:24px 0;border-bottom:1px solid var(--line);margin-bottom:26px}
-.labNav a{margin-left:auto}
-.study h1{font-size:clamp(32px,4vw,46px);letter-spacing:-1.6px;line-height:1.15;margin:0}
-.studyIntro{max-width:640px;padding:36px;margin:6vh auto 0;display:grid;gap:21px}
-.study p{line-height:1.6}
-.study label{font-weight:600;font-size:14px}
-.agree{flex-wrap:nowrap}
-.study details{color:#49536b;font-size:14px}
-.study details p,.study details div{margin:12px 0}
-.study summary{cursor:pointer}
-.labTitle,.labHeading{justify-content:space-between}
-.labTitle{margin-bottom:22px}
-.labGrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:20px;align-items:start}
-.labChat,.labAnswer,.maint{padding:24px;display:grid;gap:14px}
-.labChat{gap:10px}
-.searchBar{position:relative}
-.searchBar svg{position:absolute;left:13px;top:19px}
-.study .searchBar input:not([type=checkbox]){padding-left:39px}
-.chatLog{height:clamp(190px,34vh,410px);overflow:auto;border-bottom:1px solid var(--line);font-size:14px}
-.chatLog>div{padding:9px 12px;margin-bottom:4px}
-.chatLog small,.selectedPost small{color:#475571;font-size:12px;font-weight:600}
-.important,.selectedPost,.pinStudy{background:#f1f4ff;border-radius:10px}
-.pinStudy,.selectedPost{padding:13px 16px}
-.studyLink{display:inline-flex;min-height:27px;font-size:13px}
-.studyRow{gap:10px;font-size:14px}
-.labAnswer .tag{font-size:13px}
-.labAnswer .labHeading{margin-bottom:5px}
-.labAnswer details{margin-top:12px}
-.labAnswer [role=timer]{font-size:17px;color:#203bbd}
-.labHeading .primary,.studyRow .btn,.selectedPost .btn{font-size:13px;padding:7px 11px;min-height:34px}
-.selectedPost p{margin-block:7px 14px}
-.study textarea{resize:vertical}
-.study pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
-.maint .studyRow{justify-content:space-between}
-.maint .choice{align-items:center;display:flex;gap:10px;cursor:pointer}
-.maint p,.maint textarea,.maint pre{font-size:14px}
-.maint .entry{display:grid;grid-template-columns:1fr 1fr;align-items:center}
-@media(max-width:800px){.labGrid{grid-template-columns:minmax(0,1fr)}.studyIntro,.labChat,.labAnswer,.maint{padding:20px}.studyIntro{margin-top:18px}.labTitle{gap:6px}.labNav{padding:16px 0}.study .labNav a{font-size:13px}.chatLog{height:220px}.labGrid .panel{border-radius:15px}}
+.study {
+  padding-bottom: 45px;
+}
+.labNav,
+.labTitle,
+.labHeading,
+.studyRow,
+.agree,
+.searchBar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.labNav {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.labNav a {
+  margin-left: auto;
+}
+.study h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  letter-spacing: -1.6px;
+  line-height: 1.15;
+  margin: 0;
+}
+.studyIntro {
+  max-width: 640px;
+  padding: 36px;
+  margin: 6vh auto 0;
+  display: grid;
+  gap: 21px;
+}
+.study p {
+  line-height: 1.6;
+}
+.study label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.agree {
+  flex-wrap: nowrap;
+}
+.study details {
+  color: #49536b;
+  font-size: 14px;
+}
+.study details p,
+.study details div {
+  margin: 12px 0;
+}
+.study summary {
+  cursor: pointer;
+}
+.labTitle,
+.labHeading {
+  justify-content: space-between;
+}
+.labTitle {
+  margin-bottom: 22px;
+}
+.labGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.labChat,
+.labAnswer,
+.maint {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+}
+.labChat {
+  gap: 10px;
+}
+.searchBar {
+  position: relative;
+}
+.searchBar svg {
+  position: absolute;
+  left: 13px;
+  top: 19px;
+}
+.study .searchBar input:not([type="checkbox"]) {
+  padding-left: 39px;
+}
+.chatLog {
+  height: clamp(190px, 34vh, 410px);
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.chatLog > div {
+  padding: 9px 12px;
+  margin-bottom: 4px;
+}
+.chatLog small,
+.selectedPost small {
+  color: #475571;
+  font-size: 12px;
+  font-weight: 600;
+}
+.important,
+.selectedPost,
+.pinStudy {
+  background: #f1f4ff;
+  border-radius: 10px;
+}
+.pinStudy,
+.selectedPost {
+  padding: 13px 16px;
+}
+.studyLink {
+  display: inline-flex;
+  min-height: 27px;
+  font-size: 13px;
+}
+.studyRow {
+  gap: 10px;
+  font-size: 14px;
+}
+.labAnswer .tag {
+  font-size: 13px;
+}
+.labAnswer .labHeading {
+  margin-bottom: 5px;
+}
+.labAnswer details {
+  margin-top: 12px;
+}
+.labAnswer [role="timer"] {
+  font-size: 17px;
+  color: #203bbd;
+}
+.labHeading .primary,
+.studyRow .btn,
+.selectedPost .btn {
+  font-size: 13px;
+  padding: 7px 11px;
+  min-height: 34px;
+}
+.selectedPost p {
+  margin-block: 7px 14px;
+}
+.study textarea {
+  resize: vertical;
+}
+.study pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.maint .studyRow {
+  justify-content: space-between;
+}
+.maint .choice {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+.maint p,
+.maint textarea,
+.maint pre {
+  font-size: 14px;
+}
+.maint .entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studyIntro,
+  .labChat,
+  .labAnswer,
+  .maint {
+    padding: 20px;
+  }
+  .studyIntro {
+    margin-top: 18px;
+  }
+  .labTitle {
+    gap: 6px;
+  }
+  .labNav {
+    padding: 16px 0;
+  }
+  .study .labNav a {
+    font-size: 13px;
+  }
+  .chatLog {
+    height: 220px;
+  }
+  .labGrid .panel {
+    border-radius: 15px;
+  }
+}
