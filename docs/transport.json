@@ -1,0 +1,118 @@
+{
+  "environment": "Local Next production server, localhost PostgreSQL, generated signature, simulated Discord REST",
+  "ping": 1,
+  "tampered": 401,
+  "flags": 64,
+  "delayMs": 3200,
+  "decisions": 4,
+  "metrics": [
+    {
+      "case": "first interaction",
+      "ackMs": 78,
+      "editMs": 138,
+      "type": 5
+    },
+    {
+      "case": "modal 101",
+      "ackMs": 6,
+      "editMs": null,
+      "type": 9
+    },
+    {
+      "case": "preview 101",
+      "ackMs": 5,
+      "editMs": 21,
+      "type": 5
+    },
+    {
+      "case": "confirm 101",
+      "ackMs": 5,
+      "editMs": 27,
+      "type": 5
+    },
+    {
+      "case": "modal 102",
+      "ackMs": 5,
+      "editMs": null,
+      "type": 9
+    },
+    {
+      "case": "preview 102",
+      "ackMs": 4,
+      "editMs": 7,
+      "type": 5
+    },
+    {
+      "case": "confirm 102",
+      "ackMs": 5,
+      "editMs": 9,
+      "type": 5
+    },
+    {
+      "case": "modal 103",
+      "ackMs": 4,
+      "editMs": null,
+      "type": 9
+    },
+    {
+      "case": "preview 103",
+      "ackMs": 3,
+      "editMs": 5,
+      "type": 5
+    },
+    {
+      "case": "confirm 103",
+      "ackMs": 3,
+      "editMs": 6,
+      "type": 5
+    },
+    {
+      "case": "warm 1",
+      "ackMs": 4,
+      "editMs": 6,
+      "type": 5
+    },
+    {
+      "case": "warm 2",
+      "ackMs": 4,
+      "editMs": 6,
+      "type": 5
+    },
+    {
+      "case": "warm 3",
+      "ackMs": 4,
+      "editMs": 6,
+      "type": 5
+    },
+    {
+      "case": "slow lookup",
+      "ackMs": 3,
+      "editMs": 3206,
+      "type": 5
+    },
+    {
+      "case": "modal 106",
+      "ackMs": 4,
+      "editMs": null,
+      "type": 9
+    },
+    {
+      "case": "preview 106",
+      "ackMs": 3,
+      "editMs": 5,
+      "type": 5
+    },
+    {
+      "case": "confirm 106",
+      "ackMs": 4,
+      "editMs": 7,
+      "type": 5
+    },
+    {
+      "case": "restored",
+      "ackMs": 4,
+      "editMs": 5,
+      "type": 5
+    }
+  ]
+}

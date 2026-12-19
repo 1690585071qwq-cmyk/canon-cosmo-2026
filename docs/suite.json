@@ -1,0 +1,294 @@
+{
+  "revision": "7fd7727e1a19a7fd47ad123154b1ca3f444a1d98",
+  "at": "2026-12-19T17:05:23.975000+00:00",
+  "passed": 68,
+  "total": 68,
+  "tests": {
+    "boundaries.test.ts": [
+      {
+        "name": "a stored confirmation never follows edits to the caller's source, permissions or preview",
+        "status": "passed"
+      },
+      {
+        "name": "private proof and author identifiers stay out of the comparison payload",
+        "status": "passed"
+      },
+      {
+        "name": "an explicit section on an original cannot silently expand to both sections",
+        "status": "passed"
+      },
+      {
+        "name": "new evidence for a different exam or ambiguous time never flags the configured midterm",
+        "status": "passed"
+      },
+      {
+        "name": "independent previews survive an unrelated commit and duplicate operation IDs reject new content",
+        "status": "passed"
+      },
+      {
+        "name": "bad references and colliding IDs quarantine only affected evidence, including after rebuilding",
+        "status": "passed"
+      }
+    ],
+    "core.test.ts": [
+      {
+        "name": "T1 · a template edit is a new decision even with 37/43 matching trigrams",
+        "status": "passed"
+      },
+      {
+        "name": "T2 · parse and explicitly confirm original, shared room and exception",
+        "status": "passed"
+      },
+      {
+        "name": "T3 · the same repost has section-specific edits and checking is read-only",
+        "status": "passed"
+      },
+      {
+        "name": "T4 · rumors do not write and restoring the time creates new evidence",
+        "status": "passed"
+      },
+      {
+        "name": "T5 · roles and course grants rechecked at commit and no implicit administrator rights",
+        "status": "passed"
+      },
+      {
+        "name": "T6 · lead decides 16:00 and closes all seen evidence",
+        "status": "passed"
+      },
+      {
+        "name": "T6 · lead decides 15:00 and closes all seen evidence",
+        "status": "passed"
+      },
+      {
+        "name": "T6 · rejects same-value, unsupported, old, pasted and third-party disputes",
+        "status": "passed"
+      },
+      {
+        "name": "T7 · retries, message edits, racing writers and stale resolution previews",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D2 D3 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D2 D6 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D3 D2 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D3 D6 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D6 D2 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D1 D6 D3 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D1 D3 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D1 D6 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D3 D1 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D3 D6 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D6 D1 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D2 D6 D3 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D1 D2 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D1 D6 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D2 D1 D6",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D2 D6 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D6 D1 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D3 D6 D2 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D1 D2 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D1 D3 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D2 D1 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D2 D3 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D3 D1 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8a · D6 D3 D2 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D1 D2 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D1 D3 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D2 D1 D3",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D2 D3 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D3 D1 D2",
+        "status": "passed"
+      },
+      {
+        "name": "T8b · D3 D2 D1",
+        "status": "passed"
+      },
+      {
+        "name": "T9 · missed sync is local to the selected, authenticated newer post",
+        "status": "passed"
+      },
+      {
+        "name": "T10 · snapshots distinguish evidence, hide private links and withhold disputed times",
+        "status": "passed"
+      },
+      {
+        "name": "manual fallback, exact spans, foreign data and broken dependencies fail safely",
+        "status": "passed"
+      },
+      {
+        "name": "generated cases · arbitrary section times stay local and idempotent",
+        "status": "passed"
+      }
+    ],
+    "discord.test.ts": [
+      {
+        "name": "Discord · confirmed posts, versioned snapshot and private section choice",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · preview only the author’s own original, reject revocation and changed versions",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · forwards never get the clicker or forwarder’s authority",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · initial check works without a second REST read and rejects an unrelated exam",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · a disputed time stays out of the pin until the lead selects 15:00",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · a disputed time stays out of the pin until the lead selects 16:00",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · an unsafe pin, unrelated section or invisible post cannot be saved",
+        "status": "passed"
+      }
+    ],
+    "http.test.ts": [
+      {
+        "name": "verifies the exact bytes before JSON parsing, rejects expired signatures, replies to PING",
+        "status": "passed"
+      },
+      {
+        "name": "defers privately before data access and edits only the original response",
+        "status": "passed"
+      },
+      {
+        "name": "handles a modal immediately and never processes an out-of-scope invocation",
+        "status": "passed"
+      },
+      {
+        "name": "keeps storage failures private and omits internal details",
+        "status": "passed"
+      }
+    ],
+    "lab.test.ts": [
+      {
+        "name": "lab setup only accepts distinct, unmanaged display roles without extra permissions",
+        "status": "passed"
+      },
+      {
+        "name": "setup preserves private fields and never replaces existing conflicting IDs",
+        "status": "passed"
+      },
+      {
+        "name": "the suggested installation locks the selected guild and requests view and history only",
+        "status": "passed"
+      }
+    ],
+    "store.test.ts": [
+      {
+        "name": "T7 + T10 · transactions isolate events and reject stale multi-field submissions",
+        "status": "passed"
+      },
+      {
+        "name": "T10 · fail after insertion, roll back and do not offer a pin",
+        "status": "passed"
+      },
+      {
+        "name": "removes the original post and preview without changing the decision chain",
+        "status": "passed"
+      }
+    ],
+    "study.test.ts": [
+      {
+        "name": "X and Y have equal access and the independently fixed time evidence",
+        "status": "passed"
+      },
+      {
+        "name": "scoring · timeouts are retained, independent source score, no successful sample -> null",
+        "status": "passed"
+      }
+    ]
+  }
+}
