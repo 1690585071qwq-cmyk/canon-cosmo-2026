@@ -1,14 +1,28 @@
 # What can a judge verify?
 
-[Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
+[Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Run 66 checks](https://canon-cosmo-2026.vercel.app/proof) · [Related projects](related.md) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
 
-**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/96213010d96d8055fa438710b94795a9fb53e690)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
+**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/ad3f665c53e66dfdc6b1a866d03d27819d6f9463)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
 
 ## A short independent check
 
 Start with the [same repost](https://canon-cosmo-2026.vercel.app/), switch to Section B, and open the time and the room. One came from the instructor, the other from the teaching assistant. In **Teacher tools**, try a time of your own and post the original again. Now restore 14:00. Can you find two different messages behind the same time?
 
 ![The same 14:00 repost checked for two sections](media/sections.png)
+
+Open **Compare sections** and then **Check a saved pin**. The historical pin just before B’s move has five of six current answers while B is at 16:00. When the teacher restores 14:00 the same pin has six matching answers. B’s time needs a new reference. The pin checker replays stored decisions and compares the whole body, including date, both sections and citations. A copy does not establish who posted it or when. The [pin tests](../tests/pin.test.ts) include edited text, wrong dates, incomplete history, limited visibility and an open dispute.
+
+## Results you can run in a browser
+
+Open [Test the evidence](https://canon-cosmo-2026.vercel.app/proof) and press **Deliver D3**. Before it arrives, B’s time is withheld because the later D6 depends on D3. After it arrives, B’s current time is 14:00 from D6. Select any of the 30 delivery orders, then inspect **Notice checks**. **Run again** recomputes both groups locally. The JSON download includes the actual and expected results. These checks overlap with the automated suite. Do not add the totals together.
+
+| Designed regression set | [Before](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) | [After](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/ad3f665c53e66dfdc6b1a866d03d27819d6f9463) |
+|---|---:|---:|
+| Correct field and value warnings on 12 qualifying posts | 12/12 | 12/12 |
+| False warnings on 24 controls | 11/24 | 0/24 |
+| Exact matches across 36 notices | 25/36 | 36/36 |
+
+[Inputs](../tests/fixtures/notices.ts) were fixed before the fix and used to develop it. [Per-case results](notices.json) include the expected, pre-fix and current warning fields. A control may still display a caution about an incompatible date. Here a false warning means a field was classified as a possible newer change. None of these tests measures accuracy on unseen messages. [Reproduction and limitations](failures.md).
 
 ## Acceptance record
 
@@ -37,21 +51,22 @@ The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Ed
 | Command after `npm ci` | Result |
 |---|---|
 | `npm run typecheck` and `npm run build` | Passed |
-| `npm test` | 71/71 across eight files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
-| `npm run test:e2e` | [15/15](browser.json) on the local production build, on a fresh anonymous clone and on the public deployment. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, axe scans, both study clocks, private export review and the video player. |
-| `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All five views, the 2:22 chapter and English captions worked without HTTP requests. |
+| `npm test` | [88/88](suite.json) across 13 files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
+| `npm run test:e2e` | [25/25](browser.json) on the local production build, a fresh public clone and the live deployment. Includes 320–1366 px layouts, keyboard focus, two tabs, no-network checks during edits, axe scans, both study clocks, private export review, the video player, both comparison panels and a rerun of all 66 browser checks. |
+| `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All six views, the 2:22 chapter and English captions worked without HTTP requests. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
-| `npm run test:transport` | Signed local HTTP interactions, 4 decisions in PostgreSQL, signature rejection, PING, private deferrals and restoration passed. [Full local timings](transport.json) |
+| `npm run test:transport` | 21 local interactions plus signature rejection and PING. Four decisions persisted in PostgreSQL. Private deferrals, restoration and three saved-pin checks passed. [Full local timings](transport.json) |
 
-The [browser report](browser.json) is from an unauthenticated production run. A new clone with no environment file also passed installation, type checking, tests and build. The transport sample was recorded at [7fd7727](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/7fd7727e1a19a7fd47ad123154b1ca3f444a1d98). The subsequent changes concern study reporting, documentation and offline packaging.
+The anonymous [browser report](browser.json) and fresh-clone run used [a877a56](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/a877a5656d1a39013b76b052ed54df14228094b5). Its application, test and video files match [ad3f665](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/ad3f665c53e66dfdc6b1a866d03d27819d6f9463). The intervening commit published reports and the related-work comparison. The clean clone had no environment file. It passed installation, type checking, tests, a production build and both offline checks. The deployment was a direct upload. The 49 input files were compared with the public revision by content digest.
 
 The HTTP test starts a fresh production Next.js server on loopback. The home page is reachable before the first interaction. A fresh signing key and [simulated Discord REST](../tests/fixtures/discord-loopback.cjs) keep it isolated. Times below run from local POST initiation to initial response and to interception of the final edit. These are single-run observations, with no remote network or cloud cold start.
 
 | Interaction | Initial response | Final edit |
 |---|---:|---:|
-| First on this local server | 78 ms | 138 ms |
-| Three warm checks | 4 / 4 / 4 ms | 6 / 6 / 6 ms |
-| Membership lookup delayed 3.2 s | 3 ms | 3,206 ms |
+| First on this local server | 112 ms | 231 ms |
+| Three warm checks | 7 / 6 / 5 ms | 12 / 9 / 8 ms |
+| Membership lookup delayed 3.2 s | 7 ms | 3,225 ms |
+| Pin before return, after return, edited copy | 7 / 7 / 8 ms | 11 / 10 / 11 ms |
 
 **Live Discord** remains unverified. No two-person privacy observation, live command recording, on-platform latency or authorized class write is claimed. The [setup and acceptance checklist](discord.md) separates these tasks. The public site has no course credentials.
 

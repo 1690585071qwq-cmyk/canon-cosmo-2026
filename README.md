@@ -1,6 +1,6 @@
-# Canon · Which parts of this announcement still apply?
+# Canon · Class Repost Check
 
-**[Try the sandbox](https://canon-cosmo-2026.vercel.app/)**　·　[Watch 2:40](https://canon-cosmo-2026.vercel.app/demo)　·　[See the tests](docs/evidence.md)　·　[Read the study design](docs/protocol.md)
+**[Try the sandbox](https://canon-cosmo-2026.vercel.app/)**　·　[Watch 2:40](https://canon-cosmo-2026.vercel.app/demo)　·　[Run 66 checks](https://canon-cosmo-2026.vercel.app/proof)　·　[Evidence](docs/evidence.md)　·　[Related work](docs/related.md)
 
 A classmate just reposted the original exam notice. Section A can trust the time. Section B would arrive two hours early. **Both would go to the wrong room.** Canon checks the time, room and materials independently and links each detail to the person and post that confirmed it.
 
@@ -11,8 +11,9 @@ A classmate just reposted the original exam notice. Section A can trust the time
 1. Switch to **Section B**. Open **16:00** and **B204**. Which change came from the TA? Press Escape to return to the field.
 2. Choose **Check a message**. Paste `听说 B 班 17:00 考` or try the built-in rumor, then **Check only**. The last confirmation stays at 16:00.
 3. In **Teacher tools**, choose a different B time, such as 15:30. Preview the one change and confirm. A is still at 14:00.
-4. **Repost original**. Does the old time win? Choose **Teacher tools → Restore 14:00 for B** and confirm. Now open both times. A still cites the first notice. B cites the new confirmation.
-5. **Reset**. Try **Missed update** and **Conflicting notices** in separate copies. A newer unrecorded post can trigger a warning. A formal dispute puts just one field on hold.
+4. **Repost original**. Does the old time win? Choose **Teacher tools → Restore 14:00 for B** and confirm. Open **Compare sections**. A still cites the first notice. B cites the new confirmation.
+5. **Check a saved pin**. Try the snapshot from before B changed. **All six answers are correct. One reference is out of date.** Select a different snapshot or paste a two-section copy. Changing one character in the body should prevent a match.
+6. **Reset**. Try **Missed update** and **Conflicting notices** in separate copies. A newer unrecorded post can trigger a warning. A formal dispute puts just one field on hold.
 
 The [public demo](https://canon-cosmo-2026.vercel.app/) is a synthetic CS101 midterm in UTC+8. No login, Discord invitation, database or model key. Your entries and simulated changes live in this tab’s memory until reset or reload. Please use synthetic text. The site never scans a chat. An unselected correction can be missed.
 
@@ -21,6 +22,10 @@ The [public demo](https://canon-cosmo-2026.vercel.app/) is a synthetic CS101 mid
 ## Why keep the pin?
 
 An accurate pin gives students a good answer. Canon adds a way to audit a repost **where the disagreement appears**. A teacher can review just the changed fields, then copy a summary for the pin. A person still needs to review and paste that snapshot. We have not measured whether the added step is worth it yet.
+
+![Before and after a correction. Six matching answers, one changed citation for B’s time.](docs/media/audit.png)
+
+See the [comparison with ten public projects](docs/related.md). Field-level evidence, event revisions and course notifications each have precedents. The challenge here is to check the same old post across two sections after a value returns to its original wording.
 
 - [Student exercise](https://canon-cosmo-2026.vercel.app/study) compares identical chat, search and accurate pins. Students lock a plan first, then find its source on a separate timer.
 - [Maintainer exercise](https://canon-cosmo-2026.vercel.app/study/maintain) counts manual pin edits, corrections and rework.
@@ -43,11 +48,11 @@ npm run start -- -p 3188 -H 127.0.0.1
 
 Open [localhost:3188](http://127.0.0.1:3188). For development use `npm run dev`. With a production build, `npm run test:e2e` reuses a local server on port 3188 or starts one. If the configured Edge installation is absent, run `npx playwright install chromium` first.
 
-**Reproduced** on 20 December 2026 (UTC+8) from a fresh, anonymous clone. 71 Vitest cases passed. All 15 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
+**Reproduced** on 20 December 2026 (UTC+8) from a fresh public clone without an environment file. 88 Vitest cases passed. All 25 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
 
 ### Take an offline copy
 
-After `npm ci`, run `npm run offline` and keep the four files in `out/offline` together. Open **Canon.html** directly in a desktop browser. No local server or account is needed. The sandbox and three study views share the web app's components. The film and its caption download sit beside the page. External GitHub links still need internet access. Refreshing or leaving a view clears work in progress.
+After `npm ci`, run `npm run offline` and keep the four files in `out/offline` together. Open **Canon.html** directly in a desktop browser. No local server or account is needed. The sandbox, interactive checks and three study views share the web app's components. The film and its caption download sit beside the page. External GitHub links still need internet access. Refreshing or leaving a view clears work in progress.
 
 Run `npm run test:offline` to exercise the [disconnected browser check](scripts/check-offline.mjs). The player requires H.264 support. Use Edge or an installed Playwright Chromium with a suitable decoder. The [build script](scripts/offline.mjs) uses [esbuild](https://esbuild.github.io/) and includes third-party license notices.
 
@@ -56,6 +61,8 @@ Run `npm run test:offline` to exercise the [disconnected browser check](scripts/
 | Question | Where to look |
 |---|---|
 | How can 14:00 mean two different decisions? | [Field model](src/core/model.ts), [read rules](src/core/read.ts) and [confirmed examples](src/demo/scenario.ts) |
+| Why can a correct time have an obsolete reference? | [Replacement paths](src/core/trail.ts), [historical pin check](src/core/pin.ts) and [pin tests](tests/pin.test.ts) |
+| Which warnings are justified? | [36 bilingual cases](tests/fixtures/notices.ts), [before and after](docs/notices.json) and [interactive replay](https://canon-cosmo-2026.vercel.app/proof) |
 | Who can publish or resolve? | [Previews and commit-time checks](src/core/write.ts), [Discord roles](src/discord/config.ts) |
 | What if updates arrive out of order? | [Replay](src/core/replay.ts), [independent expected results](tests/fixtures/expected.ts) and [all 24 + 6 arrival orders](tests/core.test.ts) |
 | What if a teacher edits a message during review? | [Discord re-read](src/discord/commands.ts), [transactional ledger](src/store/postgres.ts) and [race tests](tests/store.test.ts) |

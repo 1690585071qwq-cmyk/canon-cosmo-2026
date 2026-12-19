@@ -1,56 +1,52 @@
-# Canon — Which parts of this announcement still apply?
+# Canon · Class Repost Check
 
-An old exam post can be right for one class and wrong for another. Canon checks each detail against confirmed updates and shows the message behind it, even when the time changes back.
+One repost, two exam times. Check what changed for your class and see which source still backs each detail.
 
 **College / University Division · Solo project · Tech for Student & Community Life**
 
-[Try Canon](https://canon-cosmo-2026.vercel.app/) · [Watch the captioned demo](https://canon-cosmo-2026.vercel.app/demo) · [Public code](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026) · [Evidence](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/evidence.md)
-
 ## Inspiration
 
-Imagine a classmate forwards the original exam notice the night before the test. It says 2 p.m., Hall A, one A4 sheet. The TA has since changed the room for everyone. The teacher has moved just Section B to 4 p.m.
+A classmate reposts the original exam notice. It says 2 p.m., Hall A, one A4 sheet. A teaching assistant has moved everyone to B204. The teacher has moved only Section B to 4 p.m.
 
-Is the repost wrong? It depends on who's reading it, and which words they trust.
+Is the repost wrong? A can trust its time. B would arrive two hours early. Both would go to the wrong room.
 
-This is a synthetic example. I chose it because a perfectly maintained pin already gives students the correct plan. I wanted to see whether someone starting from the forwarded message could also tell **which parts still apply and why**.
+I chose this synthetic example because an accurate pin already answers “When do I go?” The harder question is **which parts of the message in front of me can I still trust, and why?**
 
 ## What it does
 
-Open the repost and switch sections. Press the time, room or materials to see who confirmed that detail, when they confirmed it and the exact wording they used.
+[Try the sandbox](https://canon-cosmo-2026.vercel.app/). Switch sections and open the highlighted time or room. Canon points to the staff member, the decision and the wording behind each detail.
 
-Now try breaking it. In Teacher tools, change B to a time of your choice, confirm the preview and repost the original. Switch to A. Then restore B to 14:00. Both classes finally agree on the time, yet they have different evidence. The original notice still supports A. The new confirmation supports B.
+Here is my favorite test. Open **Check a saved pin**. Five of six answers match. Close it, then choose **Teacher tools → Restore 14:00 for B → Preview update → Confirm update**. Check the old pin again.
 
-A rumor leaves the schedule alone. Selecting a newer, unconfirmed teacher post shows a warning for that check. Two conflicting official sources can put just the affected field on hold until the course lead records a ruling. Canon cannot discover a message nobody has selected or recorded.
+**Now all six answers match, but one citation is out of date.** A still relies on the first notice. B relies on the teacher’s new decision to move the exam back. Open **Compare sections** to follow both histories.
+
+An unverified rumor leaves the plan alone. A newer teacher notice can raise a warning when selected. A formal disagreement puts only the disputed field on hold until the course lead resolves it.
 
 ## How I built it
 
-I scoped this solo project to one midterm, two sections and three fields. The Next.js sandbox and Discord connector share a TypeScript decision engine. Its smallest unit is one field for one section of one event. Each update records the prior decision it replaces. The server checks the writer’s role, source version and expected revision again before committing a transaction in PostgreSQL.
+The Next.js and React sandbox shares its TypeScript rules with a Discord connector. Each section has separate histories for time, room and materials. A correction names the earlier decision it replaces. That lets the system rebuild the plan even if a copy of an older record arrives last. The connector checks roles, rechecks the original post at confirmation and saves the decision in a PostgreSQL transaction.
 
-The web sandbox runs on synthetic data in the browser. The Discord implementation verifies signed requests, supports private replies, and checks a staff member's own original before saving. Staff can copy a summary and manually update the pin. Live Discord delivery and cross-account privacy still need verification.
+A saved pin has a history number. Canon rebuilds that snapshot and compares the body before checking it against current decisions. It cannot verify the sender or when a copy was made. A person still reviews and edits the pin.
 
-## Challenges and lessons
+## What went wrong
 
-Changing only 14:00 to 16:00 left two templates with 37 of 43 distinct character trigrams in common, about 86.05%. Treating them as the same announcement would erase the change that matters. Exact source versions and explicit confirmation decide what counts.
+A teacher asking “Section B starts at 15:30?” could trigger a misleading warning. On [36 fixed English and Chinese examples](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/notices.json), the first version gave 11 false alerts on 24 controls. Checking dates, time zones and tentative language brought that to zero on the same controls, while preserving all 12 intended alerts. These examples guided development. Unfamiliar wording can still fail.
 
-One test caught a subtler problem. A teacher authorized for both classes could expand a B-only announcement to A. Canon now checks the scope of the evidence as well as the teacher’s permission. [Reproduce the failure and fix](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/failures.md).
+## What you can verify
 
-## What worked
+[Run the checks](https://canon-cosmo-2026.vercel.app/proof). Try delivering the missing record. All 24 orders of the four saved updates and six orders before the return produced the expected answers and sources. The [engineering report](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/evidence.md) covers the web app, PostgreSQL and signed local requests with simulated Discord responses. Live Discord remains untested. The public site uses synthetic data and never scans a chat.
 
-All 24 arrival orders of four confirmed updates reached the same answers **and the same sources**. All six orders of the first three updates also preserved the ledger when students checked the repost. Those are automated tests on fixed examples.
+## What’s next
 
-The [student exercise](https://canon-cosmo-2026.vercel.app/study) gives both methods the same chat, search and accurate pin. It locks a 60-second plan before asking for the source in a separate 30-second step. The [maintainer exercise](https://canon-cosmo-2026.vercel.app/study/maintain) includes manual pin edits and rework.
+The [student exercise](https://canon-cosmo-2026.vercel.app/study) keeps the same messages, search and accurate pin for both methods. It locks the student’s plan after 60 seconds or on submission, then allows 30 seconds to find the time source. The [staff exercise](https://canon-cosmo-2026.vercel.app/study/maintain) includes editing the pin and fixing mistakes.
 
-**Student plan accuracy, source accuracy and verification time are unmeasured.** Setup and maintenance time are unmeasured too. No live class pilot has run. The video shows both workflows. It makes no claim of a measured student benefit.
-
-## What's next
-
-Check privacy with a second consenting lab user. Then run the [predefined comparison](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/protocol.md) with students and pin maintainers. A good pin might already be enough. If the added value is only quicker source checking, that is the part to keep.
+No participants have been enrolled. A class pilot, student outcomes and maintenance time remain unmeasured. My next test is whether students find the right evidence faster, and whether that benefit justifies the extra work for staff.
 
 ## AI and credits
 
-The written plan and sample scenarios preceded the event. I selected the scope and evaluation goal for this solo entry. During the build window, I used OpenAI Codex extensively for design review, implementation, testing, debugging, deployment, documentation and producing the demo. The English narration uses a synthetic Kokoro voice. The application itself makes no model calls. Local rules suggest fields, people can correct them and only authorized staff can confirm changes in the connector.
+The written plan and synthetic scenario preceded the event. This is a solo entry. I chose the scope and evaluation goal. During the build window I used OpenAI Codex extensively for design review, implementation, testing, debugging, public project comparisons, deployment, documentation and video production. The English narration uses a synthetic Kokoro voice. The app makes no runtime model calls. Local rules suggest fields and authorized staff review changes.
 
-[Eventory](https://devpost.com/software/eventory-pnfrq1) describes event extraction from Discord. [CourseKnight](https://devpost.com/software/courseknight) brings Canvas updates into Discord. These are related projects, with no head-to-head testing. Canon’s focus is checking an existing repost, field by field. [Libraries, media and tool credits](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026#authorship-and-credits).
+[OpenEvents](https://devpost.com/software/openevents) compares event evidence by field. [Quad](https://devpost.com/software/quad-tqhwdg) tracks campus event revisions. My focus is the same class repost across sections, including a correct value with an outdated citation. [Comparison and search limits](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/blob/main/docs/related.md) · [Code and tool credits](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026#authorship-and-credits) · [Captioned demo](https://canon-cosmo-2026.vercel.app/demo).
 
 ## Built with
 

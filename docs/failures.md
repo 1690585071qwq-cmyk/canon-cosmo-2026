@@ -2,6 +2,18 @@
 
 [Evidence](evidence.md) · [Try the sandbox](https://canon-cosmo-2026.vercel.app/) · [Test protocol](protocol.md)
 
+## A teacher's question looked like a change
+
+“Section B starts at 15:30?” used to trigger the same warning as a firm notice. The same problem appeared with a different date, a different time zone and tentative wording. A warning never published an update, but a misleading warning still gave the student a reason to doubt the plan.
+
+The [pre-fix sample](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) includes the [36 fixed inputs](../tests/fixtures/notices.ts) and their expected alerts. To reproduce, use separate checkouts of that commit and [the fix](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/91372096062c97f89126c28ae98adb15321f91eb). In each, run `npm ci` and then `node --import tsx scripts/notices.ts`. The first version exits with a failing status. Its JSON shows 25/36 exact results and 11 false alerts on 24 controls. After the fix the same rows gave 36/36 exact results, with 12/12 intended alerts and no false alerts on those 24 controls. Compare [each row](notices.json) or [rerun the current rules](https://canon-cosmo-2026.vercel.app/proof).
+
+The [context checks](../src/extract/context.ts) now consider the exam date, time zone and wording. These are limited language rules. New phrasings can still be missed. The examples guided the fix, so the result measures regression coverage only.
+
+## A manual edit could still show the draft’s old time
+
+In Teacher tools, overwrite the sample time with 18:35 and open the preview. The earlier UI displayed the abandoned 15:30 suggestion as if it were a quote. The sample now preselects fields without inventing a quoted source. A full post that repeats the existing room and materials changes just the time. Both unchanged fields retain their decision IDs. The same [fix](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/91372096062c97f89126c28ae98adb15321f91eb) includes [three browser checks](../tests/browser/checks.spec.ts), including a wrong-date guard.
+
 ## A valid room code got the wrong highlight
 
 **Reproduce** with `🎓 Section B at １５:０５. Room B204`. In [c17875e](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/c17875e9d99616082d125e107c20596c33728919), the room expression consumed the word “Room” before the more specific alphanumeric identifier. The displayed excerpt was `Room B204`. That extra word also made the extracted value different from `B204`.
