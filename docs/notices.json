@@ -1,0 +1,491 @@
+{
+  "scope": "Designed regression cases. Every row starts after D3 for Section B. Empty object means no possible-change alert. Not a measure of student performance.",
+  "baseline": "35e730a9d0186500dec29f337f7a95783fcef65a",
+  "fix": "91372096062c97f89126c28ae98adb15321f91eb",
+  "retested": "ad3f665c53e66dfdc6b1a866d03d27819d6f9463",
+  "before": {
+    "total": 36,
+    "exact": 25,
+    "expectedWarnings": 12,
+    "correctWarnings": 12,
+    "expectedQuiet": 24,
+    "falseWarnings": 11
+  },
+  "after": {
+    "total": 36,
+    "exact": 36,
+    "expectedWarnings": 12,
+    "correctWarnings": 12,
+    "expectedQuiet": 24,
+    "falseWarnings": 0
+  },
+  "rows": [
+    {
+      "id": "P01",
+      "writer": "Teacher",
+      "text": "Section B now starts at 15:30.",
+      "expected": {
+        "time": "15:30"
+      },
+      "before": {
+        "time": "15:30"
+      },
+      "after": {
+        "time": "15:30"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P02",
+      "writer": "Teacher",
+      "text": "B 班 1 月 15 日考试时间 9：05。",
+      "expected": {
+        "time": "09:05"
+      },
+      "before": {
+        "time": "09:05"
+      },
+      "after": {
+        "time": "09:05"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P03",
+      "writer": "Teacher",
+      "text": "CS101 midterm, Friday, January 15, 2027. Section B at 18:25 UTC+8.",
+      "expected": {
+        "time": "18:25"
+      },
+      "before": {
+        "time": "18:25"
+      },
+      "after": {
+        "time": "18:25"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P04",
+      "writer": "Teacher",
+      "text": "2027-01-15 · Section B starts at 17:10.",
+      "expected": {
+        "time": "17:10"
+      },
+      "before": {
+        "time": "17:10"
+      },
+      "after": {
+        "time": "17:10"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P05",
+      "writer": "TA",
+      "text": "Both sections now meet in Room 305.",
+      "expected": {
+        "room": "Room 305"
+      },
+      "before": {
+        "room": "Room 305"
+      },
+      "after": {
+        "room": "Room 305"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P06",
+      "writer": "TA",
+      "text": "两个班请到实验室 302。",
+      "expected": {
+        "room": "实验室 302"
+      },
+      "before": {
+        "room": "实验室 302"
+      },
+      "after": {
+        "room": "实验室 302"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P07",
+      "writer": "Teacher",
+      "text": "Section B may bring a calculator.",
+      "expected": {
+        "bring": "calculator"
+      },
+      "before": {
+        "bring": "calculator"
+      },
+      "after": {
+        "bring": "calculator"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P08",
+      "writer": "Teacher",
+      "text": "B 班请带学生证。",
+      "expected": {
+        "bring": "学生证"
+      },
+      "before": {
+        "bring": "学生证"
+      },
+      "after": {
+        "bring": "学生证"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P09",
+      "writer": "Teacher",
+      "text": "Section B meets at 09:45 in C309.",
+      "expected": {
+        "time": "09:45",
+        "room": "C309"
+      },
+      "before": {
+        "time": "09:45",
+        "room": "C309"
+      },
+      "after": {
+        "time": "09:45",
+        "room": "C309"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P10",
+      "writer": "Teacher",
+      "text": "B 班 13:05 在教室 209，带校卡。",
+      "expected": {
+        "time": "13:05",
+        "room": "教室 209",
+        "bring": "校卡"
+      },
+      "before": {
+        "time": "13:05",
+        "room": "教室 209",
+        "bring": "校卡"
+      },
+      "after": {
+        "time": "13:05",
+        "room": "教室 209",
+        "bring": "校卡"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P11",
+      "writer": "Teacher",
+      "text": "All sections start at 12:00 and may bring two A4 sheets.",
+      "expected": {
+        "time": "12:00",
+        "bring": "two A4 sheets"
+      },
+      "before": {
+        "time": "12:00",
+        "bring": "two A4 sheets"
+      },
+      "after": {
+        "time": "12:00",
+        "bring": "two A4 sheets"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "P12",
+      "writer": "Teacher",
+      "text": "Section B returns to 14:00. This replaces my 16:00 update.",
+      "expected": {
+        "time": "14:00"
+      },
+      "before": {
+        "time": "14:00"
+      },
+      "after": {
+        "time": "14:00"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N01",
+      "writer": "Teacher",
+      "text": "Section B exam on Jan 16 at 15:30.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N02",
+      "writer": "Teacher",
+      "text": "B 班 1 月 16 日考试时间 15:30。",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N03",
+      "writer": "Teacher",
+      "text": "Section B on 2027-02-15 at 15:30.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N04",
+      "writer": "Teacher",
+      "text": "Section B on Saturday at 15:30.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N05",
+      "writer": "Teacher",
+      "text": "B 班周六 15:30，在 C301。",
+      "expected": {},
+      "before": {
+        "time": "15:30",
+        "room": "C301"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N06",
+      "writer": "Teacher",
+      "text": "Section B starts at 15:30 UTC-5.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N07",
+      "writer": "Teacher",
+      "text": "Section B at 15:30 PST.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N08",
+      "writer": "Teacher",
+      "text": "Section B starts at 15:30?",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N09",
+      "writer": "Teacher",
+      "text": "B 班 15:30 开考吗？",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N10",
+      "writer": "Teacher",
+      "text": "Section B may start at 15:30, pending approval.",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N11",
+      "writer": "Teacher",
+      "text": "B 班暂定 15:30，等通知。",
+      "expected": {},
+      "before": {
+        "time": "15:30"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "N12",
+      "writer": "Teacher",
+      "text": "Section A starts at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N13",
+      "writer": "Teacher",
+      "text": "CS102 midterm. Section B at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N14",
+      "writer": "Teacher",
+      "text": "B 班期末考试 15:30。",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N15",
+      "writer": "Teacher",
+      "text": "Tomorrow, Section B at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N16",
+      "writer": "Teacher",
+      "text": "Section B at 13:00 or 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N17",
+      "writer": "Teacher",
+      "text": "B 班 25:00 开始。",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N18",
+      "writer": "Teacher",
+      "text": "Section B is not at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N19",
+      "writer": "Teacher",
+      "text": "Section B starts at 16:00 in B204.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N20",
+      "writer": "Teacher",
+      "text": "Section B cannot bring a calculator.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N21",
+      "writer": "TA",
+      "text": "Section B starts at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N22",
+      "writer": "Student",
+      "text": "Section B moves to D301 at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N23",
+      "writer": "Teacher",
+      "text": "The exam starts at 15:30.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "N24",
+      "writer": "Teacher",
+      "text": "Section B moves from C101 to C302.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    }
+  ]
+}

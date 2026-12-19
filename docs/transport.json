@@ -8,110 +8,128 @@
   "metrics": [
     {
       "case": "first interaction",
-      "ackMs": 78,
-      "editMs": 138,
+      "ackMs": 112,
+      "editMs": 231,
       "type": 5
     },
     {
       "case": "modal 101",
-      "ackMs": 6,
+      "ackMs": 9,
       "editMs": null,
       "type": 9
     },
     {
       "case": "preview 101",
-      "ackMs": 5,
-      "editMs": 21,
+      "ackMs": 8,
+      "editMs": 29,
       "type": 5
     },
     {
       "case": "confirm 101",
-      "ackMs": 5,
-      "editMs": 27,
+      "ackMs": 7,
+      "editMs": 42,
       "type": 5
     },
     {
       "case": "modal 102",
-      "ackMs": 5,
+      "ackMs": 7,
       "editMs": null,
       "type": 9
     },
     {
       "case": "preview 102",
-      "ackMs": 4,
-      "editMs": 7,
-      "type": 5
-    },
-    {
-      "case": "confirm 102",
       "ackMs": 5,
       "editMs": 9,
       "type": 5
     },
     {
+      "case": "confirm 102",
+      "ackMs": 8,
+      "editMs": 17,
+      "type": 5
+    },
+    {
       "case": "modal 103",
-      "ackMs": 4,
+      "ackMs": 6,
       "editMs": null,
       "type": 9
     },
     {
       "case": "preview 103",
-      "ackMs": 3,
-      "editMs": 5,
+      "ackMs": 6,
+      "editMs": 9,
       "type": 5
     },
     {
       "case": "confirm 103",
-      "ackMs": 3,
-      "editMs": 6,
+      "ackMs": 7,
+      "editMs": 12,
       "type": 5
     },
     {
       "case": "warm 1",
-      "ackMs": 4,
-      "editMs": 6,
+      "ackMs": 7,
+      "editMs": 12,
       "type": 5
     },
     {
       "case": "warm 2",
-      "ackMs": 4,
-      "editMs": 6,
+      "ackMs": 6,
+      "editMs": 9,
       "type": 5
     },
     {
       "case": "warm 3",
-      "ackMs": 4,
-      "editMs": 6,
+      "ackMs": 5,
+      "editMs": 8,
+      "type": 5
+    },
+    {
+      "case": "saved pin before return",
+      "ackMs": 7,
+      "editMs": 11,
       "type": 5
     },
     {
       "case": "slow lookup",
-      "ackMs": 3,
-      "editMs": 3206,
+      "ackMs": 7,
+      "editMs": 3225,
       "type": 5
     },
     {
       "case": "modal 106",
-      "ackMs": 4,
+      "ackMs": 18,
       "editMs": null,
       "type": 9
     },
     {
       "case": "preview 106",
-      "ackMs": 3,
-      "editMs": 5,
+      "ackMs": 30,
+      "editMs": 44,
       "type": 5
     },
     {
       "case": "confirm 106",
-      "ackMs": 4,
-      "editMs": 7,
+      "ackMs": 9,
+      "editMs": 16,
       "type": 5
     },
     {
       "case": "restored",
-      "ackMs": 4,
-      "editMs": 5,
+      "ackMs": 8,
+      "editMs": 10,
+      "type": 5
+    },
+    {
+      "case": "saved pin after return",
+      "ackMs": 7,
+      "editMs": 10,
+      "type": 5
+    },
+    {
+      "case": "edited pin rejected",
+      "ackMs": 8,
+      "editMs": 11,
       "type": 5
     }
   ]

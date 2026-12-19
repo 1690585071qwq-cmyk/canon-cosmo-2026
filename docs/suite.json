@@ -1,8 +1,8 @@
 {
-  "revision": "96213010d96d8055fa438710b94795a9fb53e690",
-  "at": "2026-12-19T17:18:34.710000+00:00",
-  "passed": 71,
-  "total": 71,
+  "revision": "ad3f665c53e66dfdc6b1a866d03d27819d6f9463",
+  "at": "2026-12-19T18:10:42.155000+00:00",
+  "passed": 88,
+  "total": 88,
   "tests": {
     "boundaries.test.ts": [
       {
@@ -27,6 +27,28 @@
       },
       {
         "name": "bad references and colliding IDs quarantine only affected evidence, including after rebuilding",
+        "status": "passed"
+      }
+    ],
+    "context.test.ts": [
+      {
+        "name": "evaluates date and weekday against the selected event, independent of the local clock",
+        "status": "passed"
+      },
+      {
+        "name": "A request, a conflicting zone and a different exam cannot create a dispute or a confirmation",
+        "status": "passed"
+      },
+      {
+        "name": "holds a strict boundary across the 24-hour clock in both languages",
+        "status": "passed"
+      },
+      {
+        "name": "an unchanged value keeps its old decision across sections, without weakening permissions or holds",
+        "status": "passed"
+      },
+      {
+        "name": "explicit paired sections are parsed together without guessing a split instruction",
         "status": "passed"
       }
     ],
@@ -206,6 +228,14 @@
     ],
     "discord.test.ts": [
       {
+        "name": "Discord · date and zone mismatches cannot become drafts or apparent corrections",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · saved pins are checked privately and cannot be recycled as updates",
+        "status": "passed"
+      },
+      {
         "name": "Discord · confirmed posts, versioned snapshot and private section choice",
         "status": "passed"
       },
@@ -266,6 +296,40 @@
         "status": "passed"
       }
     ],
+    "notices.test.ts": [
+      {
+        "name": "warns on the exact fields of 12 credible newer notices and stays quiet on 24 controls",
+        "status": "passed"
+      }
+    ],
+    "pin.test.ts": [
+      {
+        "name": "a historically accurate pin can have six correct answers and one superseded reference",
+        "status": "passed"
+      },
+      {
+        "name": "scope, evidence, event, content and history all have to match",
+        "status": "passed"
+      },
+      {
+        "name": "unsettled fields never count as correct even for a current snapshot",
+        "status": "passed"
+      },
+      {
+        "name": "a summary does not expose private links or reuse the first digits of interaction IDs",
+        "status": "passed"
+      },
+      {
+        "name": "saved pins cannot be cited as original staff decisions",
+        "status": "passed"
+      }
+    ],
+    "proof.test.ts": [
+      {
+        "name": "the browser report actually replays all distinct arrivals and flags missing dependencies",
+        "status": "passed"
+      }
+    ],
     "report.test.ts": [
       {
         "name": "an interrupted first step has no plan credit or timeout, an interrupted second step keeps the plan",
@@ -301,6 +365,20 @@
       },
       {
         "name": "scoring · timeouts are retained, independent source score, no successful sample -> null",
+        "status": "passed"
+      }
+    ],
+    "trail.test.ts": [
+      {
+        "name": "the same displayed time retains different evidence, even with shuffled records",
+        "status": "passed"
+      },
+      {
+        "name": "a joint view strips single-section quotes and actor IDs, including prior revisions",
+        "status": "passed"
+      },
+      {
+        "name": "a dispute or a missing predecessor cannot become a definite answer in the comparison",
         "status": "passed"
       }
     ]
