@@ -288,6 +288,10 @@ export default function Sandbox() {
         <span>Canon · Cosmo Hacks 2026</span>
         <div>
           <a href="/demo">Watch demo</a>
+          <a href="/proof">
+            <ListChecks />
+            Run checks
+          </a>
           <a href="/study">
             <BookOpen />
             Study lab

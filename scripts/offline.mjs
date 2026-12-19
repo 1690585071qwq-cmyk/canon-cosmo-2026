@@ -15,6 +15,7 @@ const routes = {
   "/study/review": "#review",
   "/study/maintain": "#maintain",
   "/demo": "#demo",
+  "/proof": "#proof",
   "/canon.mp4": "canon.mp4",
   "/captions.vtt": "captions.vtt",
 }
@@ -24,12 +25,13 @@ const client = [
   'import "./src/app/globals.css"',
   'import { createRoot } from "react-dom/client"',
   'import Sandbox from "./src/app/page"',
+  'import Proof from "./src/app/proof/page"',
   'import Film from "./src/app/demo/page"',
   'import Study from "./src/app/study/page"',
   'import Maintain from "./src/app/study/maintain/page"',
   'import Review from "./src/app/study/review/page"',
   'const root = createRoot(document.getElementById("app"))',
-  'const pages = new Map([["#demo",Film],["#study",Study],["#maintain",Maintain],["#review",Review]])',
+  'const pages = new Map([["#demo",Film],["#proof",Proof],["#study",Study],["#maintain",Maintain],["#review",Review]])',
   "function openPage(){ const Page=pages.get(location.hash)||Sandbox; root.render(<Page/>); window.scrollTo(0,0) }",
   'window.addEventListener("hashchange",openPage)',
   "openPage()",
@@ -81,6 +83,8 @@ for (const input of Object.keys(result.metafile.inputs)) {
   if (
     input === "standalone.tsx" ||
     /^src\/(web|demo|core|app|extract|study)\//.test(input) ||
+    input === "tests/fixtures/expected.ts" ||
+    input === "tests/fixtures/notices.ts" ||
     input === "src/extract.ts"
   )
     continue

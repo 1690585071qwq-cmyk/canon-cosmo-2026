@@ -1,0 +1,368 @@
+.proofPage {
+  max-width: 1000px;
+  overflow-wrap: anywhere;
+  padding-bottom: 28px;
+}
+.proofPage .nav {
+  padding: 25px 0 35px;
+}
+.proofPage h1 {
+  font: 550 clamp(44px, 6vw, 68px)/1.05 var(--serif);
+  letter-spacing: -2px;
+  margin: 15px 0 8px;
+}
+.proofPage .sub,
+.proofPage small,
+.proofPage .foot {
+  color: #525e78;
+}
+.runIntro,
+.runIntro > div,
+.runTabs span,
+.runStatus,
+.noticeTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.runIntro,
+.noticeTools {
+  justify-content: space-between;
+}
+.runIntro > p {
+  color: #4d5871;
+  max-width: 585px;
+  font-size: 16px;
+}
+.runIntro > div {
+  gap: 8px;
+}
+.runSummary,
+.stepLabel,
+.noticeTools p,
+.noticeItem b,
+.proofQuote b,
+.headerLine {
+  font-size: 13px;
+  color: #465573;
+  font-weight: 650;
+}
+.runSummary {
+  margin-top: 25px;
+}
+.runTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 8px 0 20px;
+}
+.runTabs button {
+  position: relative;
+  padding: 17px 40px 17px 24px;
+  border: 1px solid #dfe3ee;
+  background: white;
+  border-radius: 17px;
+  color: #364061;
+  font-weight: 520;
+}
+.runTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #4059ec;
+  border-color: #4059ec;
+  background: #edf1ff;
+  color: #243bca;
+}
+.runTabs button:hover {
+  border-color: #4059ec;
+}
+.runTabs strong {
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.runTabs b {
+  font-size: 16px;
+}
+.runTabs svg {
+  position: absolute;
+  right: 16px;
+  top: calc(50% - 9px);
+}
+.runTabs button[aria-pressed="true"] svg {
+  transform: rotate(90deg);
+}
+.experiment {
+  padding: 32px;
+}
+.proofLead h2 {
+  font: 550 clamp(28px, 4vw, 37px)/1.1 var(--serif);
+  letter-spacing: -1px;
+}
+.proofLead p,
+.runMethod p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #4a5670;
+  max-width: 760px;
+  margin: 9px 0 22px;
+}
+.runGrid {
+  display: grid;
+  grid-template-columns: 0.84fr 1.16fr;
+  gap: 34px;
+}
+.runGrid > div,
+.runTabs button,
+.noticeItem > * {
+  min-width: 0;
+}
+.proofPage label {
+  font-weight: 650;
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.proofPage select {
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #c8d0e1;
+  font-size: 15px;
+  font-weight: 550;
+  min-width: 0;
+  max-width: 100%;
+}
+.stepLabel {
+  margin: 19px 0 7px;
+}
+.stepButtons {
+  display: flex;
+  gap: 8px;
+}
+.stepButtons button {
+  flex: 1;
+  min-height: 39px;
+  text-align: center;
+  color: #536181;
+  background: #fafbff;
+  border-radius: 10px;
+  border: 1px dashed #939fbe;
+}
+.stepButtons button.arrived {
+  background: #eef2ff;
+  border: 1px solid #cad5ff;
+  color: #2a42bd;
+}
+.stepButtons button[aria-pressed="true"] {
+  background: #304ad6;
+  border: 1px solid #304ad6;
+  color: white;
+}
+.proofQuote {
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: #f4f6fc;
+  margin: 15px 0;
+}
+.proofQuote q,
+.noticeItem q {
+  display: block;
+  font: 500 21px/1.32 var(--serif);
+  margin-top: 7px;
+}
+.runStatus {
+  flex-wrap: nowrap;
+  padding: 12px 15px;
+  border-radius: 11px;
+  color: #7a4b08;
+  background: #fff5da;
+  font-size: 14px;
+  font-weight: 650;
+}
+.runStatus.good {
+  color: #096648;
+  background: #e3faee;
+}
+.resultLine {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #e3e7f1;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.resultLine.headerLine {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.resultLine b {
+  font-weight: 600;
+}
+.resultLine span:nth-child(2) {
+  font-weight: 650;
+  color: #2b41ba;
+}
+.resultLine small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+}
+.proofPage .waiting,
+.resultLine .waiting:nth-child(2) {
+  color: #95420b;
+}
+.traceResults p,
+.runMethod p {
+  margin-top: 10px;
+}
+.runMethod {
+  margin-top: 21px;
+  border-top: 1px solid #e3e7f1;
+  padding-top: 17px;
+}
+.runMethod summary,
+.runMethod a {
+  cursor: pointer;
+  color: #2e47bf;
+  font-size: 14px;
+  font-weight: 620;
+}
+.runMethod a {
+  text-decoration: underline;
+}
+.runMethod p {
+  margin-bottom: 0;
+}
+.noticeTools {
+  padding: 15px 0;
+  border-block: 1px solid var(--line);
+}
+.noticeTools label {
+  grid-template-columns: auto minmax(145px, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.noticeList {
+  margin: 0 0 15px;
+}
+.noticeItem {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 1fr 0.55fr;
+  gap: 15px;
+  font-size: 14px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.noticeItem q {
+  font-size: 19px;
+}
+.noticeItem small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.noticeItem span {
+  font-weight: 650;
+  text-align: right;
+}
+.noticeItem .passText {
+  color: #08704d;
+}
+.foot,
+.foot div {
+  flex-wrap: wrap;
+}
+@media (max-width: 840px) {
+  .runGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .experiment {
+    padding: 24px;
+  }
+  .runTabs span {
+    gap: 2px 10px;
+  }
+  .runTabs button {
+    padding: 13px 27px 13px 16px;
+  }
+  .runTabs svg {
+    right: 9px;
+  }
+  .noticeItem {
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+  }
+  .noticeItem > div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 540px) {
+  .proofPage .nav {
+    padding: 15px 0 25px;
+  }
+  .experiment {
+    padding: 18px 14px;
+  }
+  .runIntro > p,
+  .proofLead p,
+  .runMethod p {
+    font-size: 14px;
+  }
+  .runTabs {
+    gap: 7px;
+  }
+  .runTabs button {
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .runTabs strong {
+    font-size: 23px;
+    display: block;
+  }
+  .runTabs b {
+    font-size: 14px;
+    width: 100%;
+  }
+  .runTabs svg {
+    display: none;
+  }
+  .runTabs small {
+    font-size: 12px;
+  }
+  .resultLine {
+    font-size: 12px;
+    padding: 9px 0;
+    gap: 5px;
+    grid-template-columns: 0.95fr 1fr 1fr;
+  }
+  .resultLine small,
+  .headerLine {
+    font-size: 11px;
+  }
+  .proofPage select {
+    font-size: 16px;
+    padding-inline: 6px;
+  }
+  .noticeTools label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .proofPage .foot {
+    gap: 12px;
+  }
+  .proofPage .foot div {
+    gap: 10px;
+  }
+  .runStatus {
+    font-size: 13px;
+    padding: 11px;
+  }
+}

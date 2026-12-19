@@ -70,6 +70,13 @@ try {
     await expect(p.locator(".auditCount")).toContainText("6 / 6")
     await expect(p.locator(".auditDiff")).toContainText("New source")
     await button("Done")
+    await link("Run checks")
+    await layout("Test the evidence")
+    await button("Deliver D3")
+    await expect(p.locator(".runStatus")).toContainText("All six fields")
+    await button("Run again")
+    await expect(p.locator(".runSummary")).toContainText("Run 2 · 66 of 66")
+    await link("Sandbox")
     await link("Watch demo")
     await layout("Does this repost still apply to me?")
     await p.waitForFunction(() => document.querySelector("video")?.duration === 160)
@@ -99,7 +106,7 @@ try {
     await ctx.close()
     console.log(
       width +
-        " px · offline challenge, provenance, 5 views, video seek, captions, zero network requests",
+        " px · offline challenge, provenance, checks, 6 views, video seek, captions, zero network requests",
     )
   }
 } finally {

@@ -75,6 +75,7 @@ export default function Demo() {
           MP4
         </a>
         <a href="/captions.vtt">English captions</a>
+        <a href="/proof">Run checks</a>
         <a href={repo + "/blob/main/docs/evidence.md"}>
           Evidence
           <ArrowUpRight />
