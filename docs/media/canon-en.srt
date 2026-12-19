@@ -59,8 +59,8 @@ Confirm it, then copy the summary. Updating the pin is still manual.
 The times match again. Section A links to the original notice.
 
 16
-00:01:19,100 --> 00:01:22,575
-Section B points to a new decision from the teacher.
+00:01:18,550 --> 00:01:23,561
+All six answers match. Only Section B’s time needs a new source.
 
 17
 00:01:24,200 --> 00:01:28,656

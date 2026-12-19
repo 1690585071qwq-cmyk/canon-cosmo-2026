@@ -171,6 +171,7 @@ async function publish(m: Message, fields: Record<string, string>) {
     .custom_id
   const saved = await request("confirm " + m.id, make(3, uid, { custom_id: button }))
   assert.match(saved.content, /Saved/)
+  return saved.content
 }
 try {
   for (let n = 0; n < 100; n++) {
@@ -189,13 +190,16 @@ try {
   assert.equal((await postSigned({ type: 1 }, " ")).status, 401)
   assert.deepEqual(await (await postSigned({ type: 1 })).json(), { type: 1 })
   await publish(origin, { section: "AB", time: "14:00", room: "Hall A", bring: "one A4 sheet" })
-  await publish(posts[1], { section: "AB", room: "B204" })
+  const labPin = await publish(posts[1], { section: "AB", room: "B204" })
   await publish(posts[2], { section: "B", time: "16:00" })
   for (let n = 1; n <= 3; n++) {
     const checked = await request("warm " + n, invoke(forwarded))
     assert.match(checked.content, /14:00[\s\S]*B204[\s\S]*16:00/)
     assert.match(checked.content, /Changed/)
   }
+  const oldPin = post("107", labPin.slice(labPin.indexOf("CS101")), "2")
+  const early = await request("saved pin before return", invoke(oldPin))
+  assert.match(early.content, /5 \/ 6[\s\S]*B · Time · Value changed/)
   const slow = await request("slow lookup", invoke(posts[4]))
   assert.match(slow.content, /Unverified source/)
   assert.ok(metrics.at(-1)!.editMs! >= 3200)
@@ -203,6 +207,13 @@ try {
   const restored = await request("restored", invoke(forwarded))
   assert.match(restored.content, /Reconfirmed later/)
   assert.match(restored.content, /\/106\)/)
+  const after = await request("saved pin after return", invoke(oldPin))
+  assert.match(after.content, /6 \/ 6[\s\S]*New source[\s\S]*Ref 1[\s\S]*Ref 4/)
+  const changed = await request(
+    "edited pin rejected",
+    invoke({ ...oldPin, content: oldPin.content.replace("B204", "C429") }),
+  )
+  assert.match(changed.content, /Cannot match/)
   assert.equal((await new Ledger(course).get()).log.length, 4)
   console.log(
     JSON.stringify(
