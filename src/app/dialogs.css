@@ -1,0 +1,381 @@
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: white;
+  border-radius: 22px;
+  color: var(--ink);
+  box-shadow: 0 24px 100px #0a132c3b;
+  width: min(550px, 94vw);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(23, 32, 56, 0.38);
+  backdrop-filter: blur(4px);
+}
+.modalBody {
+  padding: 25px 28px;
+  display: grid;
+  gap: 15px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.modalBody header,
+.modalBody footer,
+.formTop,
+.editRow,
+.choice,
+.change div,
+.formError,
+.fine,
+.guide article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modalBody header,
+.formTop {
+  justify-content: space-between;
+}
+.modalBody h2 {
+  font-size: 23px;
+}
+.modalBody header,
+.modalBody footer {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.modalBody footer {
+  padding: 16px 0 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.modalBody .icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: var(--canvas);
+}
+.modalBody label,
+fieldset legend {
+  font-size: 14px;
+  font-weight: 620;
+}
+.modalBody input:not([type="checkbox"], [type="radio"]),
+.modalBody select,
+.modalBody textarea,
+.study input:not([type="checkbox"]),
+.study select,
+.study textarea {
+  width: 100%;
+  padding: 10px 11px;
+  background: #fff;
+  border: 1px solid #d6dcea;
+  border-radius: 9px;
+  outline-offset: 1px;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.45;
+  display: block;
+  min-height: 42px;
+  margin-top: 6px;
+}
+.modalBody textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  flex: none;
+}
+input:disabled,
+select:disabled {
+  opacity: 0.8;
+  cursor: default;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.modalBody .link {
+  justify-self: start;
+  font-size: 13px;
+}
+.modalBody fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.modalBody fieldset legend {
+  margin-bottom: 3px;
+  padding: 0;
+}
+.modalBody .choice {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 42px;
+}
+.editRow {
+  margin-top: 6px;
+}
+.editRow .choice:first-child {
+  min-width: 110px;
+}
+.modalBody .editRow input:not([type="checkbox"]) {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+.clear {
+  font-size: 12px;
+}
+.tabs {
+  background: #f3f5fb;
+  border: none;
+  box-shadow: none;
+}
+.tabs button {
+  min-width: 0;
+  font-size: 14px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+.tabs button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #0c163c16;
+}
+.change,
+.quoted,
+.proofText,
+.pin,
+.notice,
+.formError,
+.fine {
+  font-size: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--canvas);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.quoted,
+.proofText q {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.42;
+}
+.change div {
+  margin: 5px 0;
+  font-size: 18px;
+}
+.change b {
+  color: var(--blue);
+}
+.notice {
+  display: block;
+  white-space: normal;
+  margin-bottom: 14px;
+  background: #fff4d7;
+  color: #784300;
+}
+.notice b {
+  display: block;
+  margin-bottom: 3px;
+}
+.notice.info,
+.branch {
+  background: var(--tint);
+  color: #2841be;
+}
+.formError,
+.danger {
+  color: #9f2d2a;
+}
+.formError {
+  background: #fff1ec;
+}
+.fine {
+  color: var(--green);
+  background: #edfff5;
+}
+.modalBody details {
+  font-size: 13px;
+  color: var(--muted);
+}
+.modalBody summary {
+  cursor: pointer;
+}
+.pin {
+  font-family: var(--sans);
+  margin: 0;
+  line-height: 1.7;
+  user-select: all;
+}
+.guide article {
+  padding: 11px 0;
+  align-items: flex-start;
+  gap: 16px;
+  line-height: 1.5;
+}
+.guide svg {
+  color: var(--blue);
+  height: 22px;
+  width: 22px;
+}
+.guide p,
+.branch p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.branch {
+  padding: 20px 25px;
+  border: 1px solid #d5ddff;
+  border-radius: 17px;
+  margin-bottom: 18px;
+  gap: 16px;
+}
+.branch h2 {
+  margin: 6px 0;
+  color: var(--ink);
+}
+.branch .link {
+  font-size: 13px;
+}
+.branchBtns {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 390px;
+}
+.branch p {
+  max-width: 500px;
+}
+.evidence {
+  margin: 0 0 8px;
+}
+.evidence:focus {
+  outline: 0;
+}
+.proofText {
+  background: #f3f5fc;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.proofText small,
+.proofTop {
+  font-size: 12px;
+  color: #515e79;
+}
+.proofTop {
+  font-weight: 650;
+}
+mark {
+  background: #dce4ff;
+  color: #1938c4;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.evidence .link {
+  font-size: 12px;
+  margin-left: auto;
+}
+.history article {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+  margin-bottom: 19px;
+}
+.history article .proofTop {
+  font-size: 14px;
+  color: var(--ink);
+}
+.history p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.history q {
+  display: block;
+  padding: 12px;
+  background: var(--canvas);
+  border-radius: 10px;
+  margin: 9px 0;
+}
+.history .entry {
+  font-size: 13px;
+  flex-wrap: wrap;
+  padding-block: 4px;
+  gap: 6px 15px;
+}
+.entry small {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .branch {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .branchBtns {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .branchBtns .btn {
+    font-size: 13px;
+  }
+  .modalBody {
+    padding: 20px 18px;
+    gap: 12px;
+  }
+  .modalBody .btn {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .modalBody .choice {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .editRow .choice:first-child {
+    min-width: 87px;
+  }
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+  .modalBody select,
+  .modalBody input,
+  .modalBody textarea {
+    font-size: 16px !important;
+  }
+  .modalBody header {
+    padding-bottom: 10px;
+  }
+  .modalBody h2 {
+    font-size: 21px;
+  }
+  .modalBody footer {
+    padding-top: 11px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .branch {
+    padding: 15px;
+  }
+}

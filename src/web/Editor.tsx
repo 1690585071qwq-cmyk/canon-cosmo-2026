@@ -1,0 +1,489 @@
+import { useState } from "react"
+import {
+  ArrowRight,
+  ClipboardPaste,
+  SlidersHorizontal,
+  TriangleAlert,
+  Check,
+  RotateCcw,
+  ChevronLeft,
+} from "lucide-react"
+import { clockPattern, extract } from "../extract"
+import { preview, commit } from "../core/write"
+import {
+  type Section,
+  type Field,
+  type Proposal,
+  type Values,
+  type Source,
+  type Actor,
+  type State,
+  fields,
+  sections,
+  label,
+  display,
+  permitted,
+  slot,
+  selections,
+} from "../core/model"
+import { ta, teacher, second, lead, student, makeSource, M6, M5, N1, S1 } from "../demo/scenario"
+import type { View } from "./Comparison"
+import { Modal, Quote } from "./Pieces"
+export type Mode = "check" | "publish" | "flag" | "resolve" | "sync"
+type Props = {
+  mode: Mode
+  view: View
+  close: () => void
+  compare: (src: Source, s: Section, values: Values) => void
+  save: (state: State, p: Proposal) => void
+  race: (state: State) => void
+}
+function defaults(mode: Mode, state: State) {
+  if (mode === "sync") return N1
+  if (mode === "flag") return S1
+  if (mode === "resolve") return makeSource("Ruling", "", lead, "", "manual")
+  const current = state.cells["B.time"].current?.entry.value
+  if (mode === "publish")
+    return makeSource(
+      "Teacher draft",
+      "Section B starts at " + (current === "15:30" ? "16:30" : "15:30") + ".",
+      teacher,
+      "",
+      "manual",
+    )
+  return makeSource("Paste", "", student, "", "paste")
+}
+const roleFor = (mode: Mode) =>
+  mode === "check" ? student : mode === "flag" ? second : mode === "resolve" ? lead : teacher
+const titles: Record<Mode, string> = {
+  check: "Check a message",
+  publish: "Teacher tools",
+  flag: "Flag discrepancy",
+  resolve: "Resolve discrepancy",
+  sync: "Confirm teacher notice",
+}
+const now = () => new Date().toISOString()
+function currentTime(state: State) {
+  return state.cells["B.time"].current?.entry.value
+}
+export default function Editor({ mode, view, close, compare, save, race }: Props) {
+  const { state } = view
+  const check = mode === "check",
+    resolve = mode === "resolve",
+    flag = mode === "flag",
+    editable = check || mode === "publish"
+  const seed = defaults(mode, state),
+    parsed = extract(seed.text)
+  const [who, setWho] = useState<Actor>(roleFor(mode))
+  const [source, setSource] = useState(seed),
+    [text, setText] = useState(seed.text)
+  const [scope, setScope] = useState<Section[]>(resolve ? ["B"] : parsed.scope)
+  const [values, setValues] = useState<Values>(parsed.values)
+  const [selected, setSelected] = useState<Field[]>(
+    resolve ? ["time"] : fields.filter((f) => parsed.values[f]),
+  )
+  const [warnings, setWarnings] = useState(parsed.warnings)
+  const [reason, setReason] = useState(
+    flag ? "The exam office schedule conflicts with the teacher’s announcement." : "",
+  )
+  const [manual, setManual] = useState(false),
+    [error, setError] = useState("")
+  const [p, setPreview] = useState<Proposal>(),
+    [failure, setFailure] = useState(false)
+  const [clear, setClear] = useState<Field[]>([])
+  const [event, setEvent] = useState("midterm")
+  const [raced, setRaced] = useState(false)
+  const act = flag ? "flag" : resolve ? "resolve" : "publish"
+  const sourceValues = extract(text).values
+  const denied = (f: Field) =>
+    !check && scope.some((s) => !permitted(who, state.course, slot(s, f), act))
+  const confirmText = flag ? "Confirm discrepancy" : resolve ? "Confirm resolution" : "Confirm update"
+  function fill(t: string, from?: Source) {
+    setSource(from ?? makeSource("Draft", t, who, "", check ? "paste" : "manual"))
+    setText(t)
+    const x = extract(t)
+    setValues(x.values)
+    setScope(x.scope)
+    setSelected(fields.filter((f) => x.values[f] !== undefined))
+    setError("")
+    setWarnings(x.warnings)
+    setManual(false)
+    setClear([])
+    if (/补考|make[- ]?up|resit|final exam/i.test(t)) setEvent("")
+  }
+  function restore() {
+    const prior = currentTime(state)
+    if (!prior) return
+    const seed =
+      prior === "16:00" && state.cells["B.time"].current?.record.source.id === "M3"
+        ? M6
+        : makeSource(
+            "Restore",
+            "Section B returns to 14:00. This replaces my " +
+              prior +
+              " update. The room stays the same.",
+            teacher,
+            now(),
+          )
+    setWho(teacher)
+    fill(seed.text, seed)
+  }
+  function choose(f: Field, on: boolean) {
+    setSelected((prev) => (on ? [...new Set([...prev, f])] : prev.filter((v) => v !== f)))
+  }
+  function prepare() {
+    setError("")
+    try {
+      if (!event) throw Error("Confirm that this is the CS101 midterm before continuing.")
+      if (!scope.length) throw Error("Select the intended section.")
+      if (!selected.length) throw Error("Select at least one field. You can enter it manually.")
+      const chosen: Values = {}
+      for (const f of selected) {
+        const v = values[f]?.trim()
+        if (clear.includes(f)) {
+          chosen[f] = ""
+          continue
+        }
+        if (!v) throw Error("Enter " + label[f].toLowerCase() + " or uncheck that field.")
+        if (f === "time" && !clockPattern.test(v))
+          throw Error("Use 24-hour HH:mm time, for example 16:00.")
+        chosen[f] = v
+      }
+      const at = now(),
+        seq = state.log.length + 1
+      if (check) {
+        compare(
+          { ...source, text, kind: "paste", sent: null, received: at, author: student },
+          scope[0],
+          chosen,
+        )
+        return
+      }
+      const isRestore = source.id === "M6" && !state.log.some((x) => x.id === "D6")
+      const id = isRestore ? "D6" : (flag ? "C" : resolve ? "R" : "U") + seq
+      const verified = source.kind === "official" && source.author?.id === who.id && text === source.text
+      const finalSource = verified
+        ? { ...source, id: source.id === "Restore" ? "Post " + seq : source.id }
+        : makeSource("Edit " + seq, text, who, at, "manual")
+      setPreview(
+        preview(state, {
+          id,
+          actor: who,
+          intent: act,
+          at,
+          source: finalSource,
+          changes: selections(scope, chosen),
+          reason,
+        }),
+      )
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+  function confirm() {
+    if (!p) return
+    try {
+      if (failure) {
+        setFailure(false)
+        throw Error("Simulated save failed. Nothing changed. Retry this preview.")
+      }
+      const next = commit(state, p, who, now())
+      save(next, p)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+  function concurrent() {
+    if (!p) return
+    const at = now(),
+      first = p.items[0],
+      field = first.key.slice(2) as Field
+    const value =
+      field === "time"
+        ? first.old === "17:30"
+          ? "18:00"
+          : "17:30"
+        : field === "room"
+          ? "Lab 417"
+          : "Pencil"
+    const other = preview(state, {
+      actor: second,
+      id: "Parallel " + state.log.length,
+      intent: "publish",
+      source: makeSource("Other " + state.log.length, "", second, at, "manual"),
+      at,
+      changes: selections([first.key[0] as Section], { [field]: value }),
+    })
+    race(commit(state, other, second, at))
+    setRaced(true)
+  }
+  const head = state.cells["B.time"]
+  const errorUI = error && (
+    <div role="alert" className="formError">
+      <TriangleAlert />
+      {error}
+    </div>
+  )
+  if (p)
+    return (
+      <Modal
+        title={resolve ? "Review ruling" : flag ? "Review discrepancy" : "Preview update"}
+        close={close}
+      >
+        <p className="sub">
+          Simulated {who.role.toLowerCase()} · {state.course.label} · Jan 15, 2027 · UTC+8
+        </p>
+        {p.source.text && (
+          <div className="quoted">
+            <Quote source={p.source} />
+          </div>
+        )}
+        {p.items.map((i) => (
+          <div className="change" key={i.key}>
+            <strong>
+              Section {i.key[0]} · {label[i.key.slice(2) as Field]}
+            </strong>
+            <div>
+              {i.old === null ? "Unset" : display(i.old)}
+              <ArrowRight />
+              <b>{display(i.value)}</b>
+            </div>
+            <small>
+              {flag ? "Against" : "Replaces"} {i.previous ?? "no prior decision"} · v{i.expectedRevision}{" "}
+              {i.manual ? "· Manually confirmed" : "· From original"}
+              {i.open.length ? " · Closes " + i.open.join(", ") : ""}
+            </small>
+          </div>
+        ))}
+        {p.reason && <p>{p.reason}</p>}
+        <p className="sub">
+          {flag
+            ? "This field will go on hold. The candidate will not replace the existing value."
+            : scope.length === 1
+              ? "Section " +
+                (scope[0] === "B" ? "A" : "B") +
+                " and all unselected fields stay unchanged."
+              : "All unselected fields stay unchanged."}
+        </p>
+        {mode === "publish" && (
+          <details>
+            <summary>Test a failed or stale save</summary>
+            <label className="choice">
+              <input type="checkbox" checked={failure} onChange={(e) => setFailure(e.target.checked)} />
+              Simulate one save failure
+            </label>
+            <button className="link" disabled={raced} onClick={concurrent}>
+              Simulate concurrent edit
+            </button>
+            {raced && (
+              <p className="sub">Another teacher just confirmed a change. Try this older preview.</p>
+            )}
+          </details>
+        )}
+        {errorUI}
+        <footer>
+          <button
+            className="btn"
+            onClick={() => {
+              setPreview(undefined)
+              setError("")
+              setRaced(false)
+            }}
+          >
+            <ChevronLeft />
+            Edit fields
+          </button>
+          <button className="btn primary" onClick={confirm}>
+            <Check />
+            {confirmText}
+          </button>
+        </footer>
+      </Modal>
+    )
+  return (
+    <Modal title={titles[mode]} close={close}>
+      <div className="formTop">
+        <span className="tag">Simulated {who.role}</span>
+        {mode === "publish" && (
+          <button className="link" onClick={() => setWho(who === ta ? teacher : ta)}>
+            Switch to {who === ta ? "teacher" : "TA"}
+          </button>
+        )}
+        {check && <span className="sub">Only in this tab</span>}
+      </div>
+      {editable && (
+        <div className="tabs">
+          <button aria-pressed={!manual} onClick={() => setManual(false)}>
+            <ClipboardPaste />
+            Paste text
+          </button>
+          <button aria-pressed={manual} onClick={() => setManual(true)}>
+            <SlidersHorizontal />
+            Edit fields
+          </button>
+        </div>
+      )}
+      {editable && !manual && (
+        <label>
+          Message
+          <textarea
+            rows={3}
+            maxLength={2000}
+            value={text}
+            placeholder="Paste a class message in English or Chinese…"
+            onPaste={(e) => {
+              if (e.clipboardData.files.length) {
+                e.preventDefault()
+                setError("Images cannot be read here. Paste text or edit fields.")
+              }
+            }}
+            onChange={(e) => fill(e.target.value)}
+          />
+        </label>
+      )}
+      {editable && manual && text && <div className="quoted">{text}</div>}
+      {mode === "publish" && (
+        <button className="link" onClick={restore} disabled={currentTime(state) === "14:00"}>
+          <RotateCcw />
+          Restore 14:00 for B
+        </button>
+      )}
+      {check && (
+        <button className="link" onClick={() => fill(M5.text, M5)}>
+          Try a 17:00 rumor
+        </button>
+      )}
+      {!editable && !resolve && (
+        <div className="quoted">
+          <Quote source={source} />
+        </div>
+      )}
+      {editable && warnings.some((w) => !w.startsWith("Select")) && (
+        <p className="sub">
+          {warnings.filter((w) => !w.startsWith("Select")).join(" ")} Use Edit fields to complete the
+          check.
+        </p>
+      )}
+      <div className="formGrid">
+        <label>
+          Event
+          <select value={event} onChange={(e) => setEvent(e.target.value)}>
+            <option value="">Choose event</option>
+            <option value="midterm">CS101 midterm</option>
+          </select>
+        </label>
+        <label>
+          Section
+          <select
+            value={scope.join("")}
+            disabled={!editable}
+            onChange={(e) => setScope(e.target.value.split("") as Section[])}
+          >
+            <option value="">Choose section</option>
+            <option value="A">Section A</option>
+            <option value="B">Section B</option>
+            {!check && <option value="AB">Both sections</option>}
+          </select>
+        </label>
+      </div>
+      <p className="sub">Friday, January 15, 2027 · UTC+8</p>
+      {resolve ? (
+        <fieldset>
+          <legend>Choose the confirmed time for B</legend>
+          {[head.current!, ...head.disputes].map((x) => (
+            <label className="choice" key={x.record.id}>
+              <input
+                type="radio"
+                name="ruling"
+                checked={values.time === x.entry.value}
+                onChange={() => setValues({ time: x.entry.value })}
+              />
+              {x.entry.value} · {x.record.source.id} · {x.record.actor.role}
+            </label>
+          ))}
+        </fieldset>
+      ) : (
+        <fieldset>
+          <legend>{check ? "Fields to compare" : "Only selected fields will change"}</legend>
+          {(editable ? fields : (["time"] as Field[])).map((f) => (
+            <div key={f}>
+              <div className="editRow">
+                <label className="choice">
+                  <input
+                    type="checkbox"
+                    disabled={!editable}
+                    checked={selected.includes(f)}
+                    onChange={(e) => choose(f, e.target.checked)}
+                  />
+                  {label[f]}
+                </label>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  aria-label={label[f] + " value"}
+                  maxLength={f === "time" ? 5 : 80}
+                  disabled={!editable || clear.includes(f)}
+                  placeholder={f === "time" ? "HH:mm" : "Enter " + label[f].toLowerCase()}
+                  value={values[f] ?? ""}
+                  onChange={(e) => {
+                    setValues({ ...values, [f]: e.target.value })
+                    choose(f, !!e.target.value)
+                  }}
+                />
+                {mode === "publish" && f !== "time" && (
+                  <label className="choice clear">
+                    <input
+                      type="checkbox"
+                      checked={clear.includes(f)}
+                      onChange={(e) => {
+                        setClear(e.target.checked ? [...clear, f] : clear.filter((x) => x !== f))
+                        choose(f, e.target.checked || !!values[f])
+                      }}
+                    />
+                    Clear
+                  </label>
+                )}
+              </div>
+              {selected.includes(f) && denied(f) && (
+                <small className="danger">
+                  No permission to change {label[f].toLowerCase()}. Uncheck it.
+                </small>
+              )}
+              {selected.includes(f) && sourceValues[f] && sourceValues[f] !== values[f] && (
+                <small>Original · {sourceValues[f]} — your entry will be marked manual.</small>
+              )}
+            </div>
+          ))}
+        </fieldset>
+      )}
+      {(flag || resolve) && (
+        <label>
+          Reason
+          <textarea
+            rows={2}
+            value={reason}
+            maxLength={300}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="What did you verify?"
+          />
+        </label>
+      )}
+      {errorUI}
+      <footer>
+        <button className="btn" onClick={close}>
+          Cancel
+        </button>
+        <button className="btn primary" onClick={prepare}>
+          {check
+            ? "Check only"
+            : flag
+              ? "Preview discrepancy"
+              : resolve
+                ? "Preview ruling"
+                : "Preview update"}
+          <ArrowRight />
+        </button>
+      </footer>
+    </Modal>
+  )
+}

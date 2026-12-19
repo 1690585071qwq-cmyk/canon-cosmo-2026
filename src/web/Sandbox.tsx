@@ -1,0 +1,297 @@
+"use client"
+import { useState } from "react"
+import {
+  RotateCcw,
+  ArrowUpRight,
+  CalendarDays,
+  Clock3,
+  Pin,
+  GraduationCap,
+  CircleHelp,
+  MessagesSquare,
+  FileClock,
+  GitPullRequestArrow,
+  ArrowLeft,
+  BookOpen,
+  ChevronRight,
+  FlaskConical,
+} from "lucide-react"
+import { type Proposal, type State, sections } from "../core/model"
+import { M4, M5, N1, initial } from "../demo/scenario"
+import { Brand, Plane, History, Pin as Summary, Guide, repo } from "./Pieces"
+import Comparison, { type View } from "./Comparison"
+import Editor, { type Mode } from "./Editor"
+
+type Dialog = Mode | "pin" | "saved" | "guide" | "history"
+type Branch = "missed" | "conflict"
+const begin = (): View => ({ section: "A", state: initial(), source: M4 })
+
+export default function Sandbox() {
+  const [main, setMain] = useState<View>(begin)
+  const [other, setOther] = useState<View>()
+  const [branch, setBranch] = useState<Branch>()
+  const [modal, show] = useState<Dialog>()
+  const [serial, refresh] = useState(0)
+  const current = other ?? main
+  const { state, section, source } = current
+  function update(next: Partial<View>) {
+    ;(other ? setOther : setMain)({ ...current, ...next })
+    refresh((n) => n + 1)
+  }
+  function reset() {
+    setMain(begin())
+    setOther(undefined)
+    setBranch(undefined)
+    show(undefined)
+    refresh((n) => n + 1)
+  }
+  function example(b?: Branch) {
+    setBranch(b)
+    setOther(b ? { state: initial(), section: "B", source: b === "missed" ? N1 : M4 } : undefined)
+    refresh((n) => n + 1)
+  }
+  function save(next: State, p: Proposal) {
+    update({ state: next, source: M4, override: undefined, section: p.items[0].key[0] as "A" | "B" })
+    show(p.intent === "flag" ? undefined : "saved")
+  }
+  const close = () => show(undefined)
+  const time = state.cells["B.time"]
+  const start = () => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }
+  return (
+    <>
+      <header className="top">
+        <div className="wrap nav">
+          <div className="identity">
+            <Brand />
+            <span className="sandbox">
+              <FlaskConical />
+              Web sandbox
+            </span>
+          </div>
+          <nav>
+            <button
+              className="quiet guideButton"
+              aria-label="Quick guide · One-minute challenge"
+              onClick={() => show("guide")}
+            >
+              <CircleHelp />
+              <span>Quick guide</span>
+            </button>
+            <button className="quiet" aria-label="Reset demo" onClick={reset}>
+              <RotateCcw />
+              <span>Reset</span>
+            </button>
+            <button className="btn primary tools" onClick={() => show("publish")}>
+              <GraduationCap />
+              Teacher tools
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="intro">
+          <div>
+            <div className="eyebrow">
+              <span />
+              Synthetic demo
+            </div>
+            <h1>CS101 midterm</h1>
+            <div className="meta">
+              <span>
+                <CalendarDays />
+                Fri, Jan 15, 2027
+              </span>
+              <i />
+              <span>
+                <Clock3 />
+                UTC+8
+              </span>
+            </div>
+          </div>
+          <Plane />
+          <div className="chooser">
+            <p>Viewing as a student</p>
+            <div className="switch" role="group" aria-label="Your section">
+              {sections.map((s) => (
+                <button key={s} aria-pressed={section === s} onClick={() => update({ section: s })}>
+                  Section {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        {branch && (
+          <section className="branch">
+            <div>
+              <button className="link" onClick={() => example()}>
+                <ArrowLeft />
+                Back to main example
+              </button>
+              <h2>{branch === "missed" ? "Missed update" : "Conflicting notices"} · separate copy</h2>
+              <p>
+                {branch === "missed"
+                  ? "Compare the repost with the teacher’s newer post. Checking alone never updates the record."
+                  : time.status === "hold"
+                    ? "Only B’s time is on hold. The lead must review both notices."
+                    : time.revision > 2
+                      ? "The course lead recorded a new ruling."
+                      : "A second teacher has a different time from the exam office."}
+              </p>
+            </div>
+            <div className="branchBtns">
+              {branch === "missed" ? (
+                <>
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      update({
+                        source: source.id === N1.id ? M4 : N1,
+                        section: "B",
+                        override: undefined,
+                      })
+                    }
+                  >
+                    {source.id === N1.id ? "Check old repost" : "Check teacher post"}
+                  </button>
+                  {time.revision === 2 && (
+                    <button className="btn primary" onClick={() => show("sync")}>
+                      Confirm teacher post
+                    </button>
+                  )}
+                </>
+              ) : time.status === "hold" ? (
+                <button className="btn primary" onClick={() => show("resolve")}>
+                  Resolve as lead
+                </button>
+              ) : time.revision === 2 ? (
+                <button className="btn primary" onClick={() => show("flag")}>
+                  Flag discrepancy
+                </button>
+              ) : null}
+              <button className="link" onClick={() => example(branch)}>
+                <RotateCcw />
+                Restart example
+              </button>
+            </div>
+          </section>
+        )}
+        <div className="sr" aria-live="polite">
+          Section {section}.{" "}
+          {state.cells[(section + ".time") as "A.time" | "B.time"].status === "hold"
+            ? "Time on hold"
+            : state.cells[(section + ".time") as "A.time" | "B.time"].current?.entry.value}
+          .
+        </div>
+        <Comparison
+          key={serial}
+          view={current}
+          edit={() => show("check")}
+          history={() => show("history")}
+          repost={() => update({ source: { ...M4, id: "Repost " + serial }, override: undefined })}
+        />
+        {!branch && (
+          <section className="examples">
+            <div className="exampleHead">
+              <h2>Try another scenario</h2>
+              <button className="link" onClick={() => show("pin")}>
+                <Pin />
+                Pin summary
+              </button>
+            </div>
+            <div className="scenarioGrid">
+              <button
+                onClick={() => {
+                  update({ source: M5, section: "B", override: undefined })
+                  start()
+                }}
+              >
+                <span className="scenarioIcon purple">
+                  <MessagesSquare />
+                </span>
+                <span>
+                  <b>Classmate rumor</b>
+                  <small>Check a 17:00 claim</small>
+                </span>
+                <ChevronRight />
+              </button>
+              <button
+                onClick={() => {
+                  example("missed")
+                  start()
+                }}
+              >
+                <span className="scenarioIcon gold">
+                  <FileClock />
+                </span>
+                <span>
+                  <b>Missed update</b>
+                  <small>Find an unconfirmed change</small>
+                </span>
+                <ChevronRight />
+              </button>
+              <button
+                onClick={() => {
+                  example("conflict")
+                  start()
+                }}
+              >
+                <span className="scenarioIcon coral">
+                  <GitPullRequestArrow />
+                </span>
+                <span>
+                  <b>Conflicting notices</b>
+                  <small>Flag and resolve a dispute</small>
+                </span>
+                <ChevronRight />
+              </button>
+            </div>
+          </section>
+        )}
+        {branch && (
+          <button className="link" onClick={() => show("pin")}>
+            <Pin />
+            Pin summary
+          </button>
+        )}
+      </main>
+      <footer className="wrap foot">
+        <span>Canon · Cosmo Hacks 2026</span>
+        <div>
+          <a href="/study">
+            <BookOpen />
+            Study lab
+          </a>
+          <a href={repo + "/blob/main/docs/evidence.md"} target="_blank" rel="noopener noreferrer">
+            Test evidence
+            <ArrowUpRight />
+          </a>
+          <a href={repo} target="_blank" rel="noopener noreferrer">
+            GitHub
+            <ArrowUpRight />
+          </a>
+        </div>
+      </footer>
+      {modal === "history" ? (
+        <History state={state} close={close} />
+      ) : modal === "guide" ? (
+        <Guide close={close} />
+      ) : modal === "saved" || modal === "pin" ? (
+        <Summary state={state} close={close} success={modal === "saved"} />
+      ) : modal ? (
+        <Editor
+          mode={modal}
+          view={current}
+          close={close}
+          save={save}
+          race={(state) => update({ state })}
+          compare={(source, section, override) => {
+            update({ source, section, override })
+            close()
+          }}
+        />
+      ) : null}
+    </>
+  )
+}
