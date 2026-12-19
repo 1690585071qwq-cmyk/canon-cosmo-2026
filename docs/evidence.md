@@ -38,7 +38,7 @@ The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Ed
 |---|---|
 | `npm run typecheck` and `npm run build` | Passed |
 | `npm test` | 68/68 across seven files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
-| `npm run test:e2e` | 13/13 on the local production build. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, two axe scans, both study clocks and the video player. |
+| `npm run test:e2e` | 13/13 on the local production build, on a fresh anonymous clone and on the public deployment. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, two axe scans, both study clocks and the video player. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
 | `npm run test:transport` | Signed local HTTP interactions, 4 decisions in PostgreSQL, signature rejection, PING, private deferrals and restoration passed. [Full local timings](transport.json) |
 
