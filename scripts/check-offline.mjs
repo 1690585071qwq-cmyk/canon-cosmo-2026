@@ -1,0 +1,94 @@
+import { chromium, expect } from "@playwright/test"
+import { pathToFileURL } from "node:url"
+import assert from "node:assert/strict"
+import { existsSync } from "node:fs"
+import path from "node:path"
+
+const dir = path.resolve(process.argv[2] || "out/offline")
+const edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+const browser = await chromium.launch({ channel: existsSync(edge) ? "msedge" : undefined })
+try {
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ offline: true, viewport: { width, height: 940 } })
+    const p = await ctx.newPage()
+    p.setDefaultTimeout(6000)
+    const issues = []
+    p.on("pageerror", (e) => issues.push(e.message))
+    p.on("console", (m) => {
+      if (m.type() === "error") issues.push(m.text().slice(0, 160))
+    })
+    p.on("request", (r) => {
+      if (/^https?:/.test(r.url())) issues.push(r.url())
+    })
+    const button = (name) => p.getByRole("button", { name, exact: true }).click()
+    const link = (name) => p.getByRole("link", { name, exact: true }).click()
+    const checkTime = (t) => expect(p.getByTestId("source-time")).toContainText(t)
+    const confirm = async () => {
+      for (const n of ["Preview update", "Confirm update", "Done"]) await button(n)
+    }
+    async function layout(title) {
+      await expect(p.getByRole("heading", { name: title, exact: true })).toBeVisible()
+      await p.evaluate(() => document.fonts.ready.then(() => true))
+      assert.ok(
+        await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+        title + " overflow",
+      )
+    }
+    await p.goto(pathToFileURL(path.join(dir, "Canon.html")).href)
+    await layout("CS101 midterm")
+    await button("Section B")
+    await checkTime("16:00")
+    await button("Teacher tools")
+    await p.getByLabel("Time value").fill("18:35")
+    await confirm()
+    await button("Repost original")
+    await checkTime("18:35")
+    await button("Section A")
+    await checkTime("14:00")
+    await button("Teacher tools")
+    await button("Restore 14:00 for B")
+    await confirm()
+    await expect(p.locator(".notice")).toContainText("Reconfirmed later")
+    await p.getByTestId("source-time").click()
+    await expect(p.locator(".evidence")).toContainText("This replaces my 18:35 update.")
+    await p.keyboard.press("Escape")
+    await button("Section A")
+    await checkTime("14:00")
+    await p.getByTestId("source-time").click()
+    await expect(p.locator(".evidence")).toContainText("M1")
+    await p.keyboard.press("Escape")
+    await link("Watch demo")
+    await layout("Does this repost still apply to me?")
+    await p.waitForFunction(() => document.querySelector("video")?.duration === 160)
+    await p.locator("video").evaluate((v) => {
+      v.muted = true
+      v.textTracks[0].mode = "hidden"
+    })
+    await p.getByRole("button", { name: /Try a new time/ }).click()
+    await p.waitForFunction(() => {
+      const v = document.querySelector("video")
+      return v.currentTime > 142.1 && v.textTracks[0].cues?.length > 0
+    })
+    await link("Try the sandbox")
+    await link("Study lab")
+    await layout("Check a class repost")
+    await p.getByText("Facilitator resources").click()
+    await link("Maintainer exercise")
+    await layout("Update the pin")
+    await link("Exit & discard")
+    await p.getByText("Facilitator resources").click()
+    await link("Review local exports")
+    await layout("Review the exercise")
+    await link("Study lab")
+    await link("Sandbox")
+    await checkTime("14:00")
+    assert.deepEqual(issues, [])
+    await ctx.close()
+    console.log(
+      width +
+        " px · offline challenge, provenance, 5 views, video seek, captions, zero network requests",
+    )
+  }
+} finally {
+  await browser.close()
+}

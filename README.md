@@ -45,6 +45,12 @@ Open [localhost:3188](http://127.0.0.1:3188). For development use `npm run dev`.
 
 **Reproduced** on 20 December 2026 (UTC+8) from a fresh, anonymous clone. 71 Vitest cases passed. All 15 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
 
+### Take an offline copy
+
+After `npm ci`, run `npm run offline` and keep the four files in `out/offline` together. Open **Canon.html** directly in a desktop browser. No local server or account is needed. The sandbox and three study views share the web app's components. The film and its caption download sit beside the page. External GitHub links still need internet access. Refreshing or leaving a view clears work in progress.
+
+Run `npm run test:offline` to exercise the [disconnected browser check](scripts/check-offline.mjs). The player requires H.264 support. Use Edge or an installed Playwright Chromium with a suitable decoder. The [build script](scripts/offline.mjs) uses [esbuild](https://esbuild.github.io/) and includes third-party license notices.
+
 ## Follow the evidence in the code
 
 | Question | Where to look |

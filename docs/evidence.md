@@ -39,10 +39,11 @@ The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Ed
 | `npm run typecheck` and `npm run build` | Passed |
 | `npm test` | 71/71 across eight files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
 | `npm run test:e2e` | [15/15](browser.json) on the local production build, on a fresh anonymous clone and on the public deployment. Includes a 375 px viewport, keyboard focus, two tabs, a network check during edits, axe scans, both study clocks, private export review and the video player. |
+| `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All five views, the 2:22 chapter and English captions worked without HTTP requests. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
 | `npm run test:transport` | Signed local HTTP interactions, 4 decisions in PostgreSQL, signature rejection, PING, private deferrals and restoration passed. [Full local timings](transport.json) |
 
-The [browser report](browser.json) is from an unauthenticated production run. A new clone with no environment file also passed installation, type checking, tests and build. The transport sample was recorded at [7fd7727](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/7fd7727e1a19a7fd47ad123154b1ca3f444a1d98). The subsequent changes concern study reporting and documentation.
+The [browser report](browser.json) is from an unauthenticated production run. A new clone with no environment file also passed installation, type checking, tests and build. The transport sample was recorded at [7fd7727](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/7fd7727e1a19a7fd47ad123154b1ca3f444a1d98). The subsequent changes concern study reporting, documentation and offline packaging.
 
 The HTTP test starts a fresh production Next.js server on loopback. The home page is reachable before the first interaction. A fresh signing key and [simulated Discord REST](../tests/fixtures/discord-loopback.cjs) keep it isolated. Times below run from local POST initiation to initial response and to interception of the final edit. These are single-run observations, with no remote network or cloud cold start.
 
