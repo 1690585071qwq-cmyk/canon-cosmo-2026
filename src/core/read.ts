@@ -51,10 +51,33 @@ export const scopeNote =
 export function visible(p: Proof, targets: readonly Section[]) {
   return p.record.source.kind !== "removed" && targets.every((s) => p.record.source.audience.includes(s))
 }
+// A comparison can expose the confirmed field and staff role. Never hand the reader
+// an internal actor ID, a second field's values, or an inaccessible source body.
+function readerProof(proof: Proof, section: Section): Proof {
+  const allowed = visible(proof, [section])
+  const { record, entry } = structuredClone(proof)
+  record.actor.id = ""
+  record.source.author = null
+  record.entries = [entry]
+  if (!allowed) {
+    record.source.id = ""
+    record.source.version = ""
+    record.source.text = ""
+    record.source.channel = ""
+    record.source.sent = null
+    record.source.received = ""
+    record.source.audience = []
+    delete record.source.url
+    delete record.source.reference
+    record.reason = ""
+  }
+  return { record, entry }
+}
 export function check(state: State, source: Source, section: Section, override?: Values): Result[] {
   const parsed = extract(source.text)
   const inCourse = source.courseId === courseId(state.course) && source.channel === state.course.channel
-  if (!inCourse || !sections.includes(section)) throw new Error("Select the correct event and section.")
+  if (!inCourse || !sections.includes(section) || !source.audience.includes(section))
+    throw new Error("Select the correct event and section.")
   const values = override ?? parsed.values
   return fields.map((field) => {
     const key = slot(section, field),
@@ -67,8 +90,8 @@ export function check(state: State, source: Source, section: Section, override?:
       status,
       claim,
       span,
-      current: cell.status === "pending" ? null : head,
-      options: cell.disputes,
+      current: cell.status === "pending" || !head ? null : readerProof(head, section),
+      options: cell.status === "pending" ? [] : cell.disputes.map((p) => readerProof(p, section)),
     })
     if (cell.status === "hold") return result("hold")
     if (cell.status === "pending" || !head) return result("pending")
@@ -80,6 +103,7 @@ export function check(state: State, source: Source, section: Section, override?:
         r.intent !== "flag" &&
         sourceId(r.source) === postKey &&
         r.source.kind !== "removed" &&
+        r.source.audience.includes(section) &&
         r.source.text === source.text &&
         r.entries.some((e) => e.key === key && !e.manual && same(field, e.value, claim)),
     )

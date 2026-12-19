@@ -68,6 +68,10 @@ export function preview(state: State, d: Draft): Proposal {
       permitted(actor, state.course, key, intent),
       "No permission for " + key + ". Uncheck it to continue.",
     )
+    requireRule(
+      !parsed.scope.length || parsed.scope.includes(section),
+      "The original addresses a different section. Correct the text or selected section.",
+    )
     const cell = state.cells[key],
       head = cell.current
     requireRule(cell.status !== "pending", "Missing evidence. Complete the history first.")
@@ -130,7 +134,16 @@ export function preview(state: State, d: Draft): Proposal {
     }
   })
   requireRule(new Set(items.map((i) => i.key)).size === items.length, "Duplicate field.")
-  return { id, courseId: event, actorId: actor.id, intent, source, items, reason, created: at }
+  return {
+    id,
+    courseId: event,
+    actorId: actor.id,
+    intent,
+    source: structuredClone(source),
+    items,
+    reason,
+    created: at,
+  }
 }
 export function commit(state: State, p: Proposal, actor: Actor, now: string): State {
   requireRule(
@@ -142,6 +155,8 @@ export function commit(state: State, p: Proposal, actor: Actor, now: string): St
     requireRule(
       existing.actor.id === p.actorId &&
         existing.intent === p.intent &&
+        existing.reason === p.reason &&
+        existing.source.text === p.source.text &&
         sourceId(existing.source) === sourceId(p.source) &&
         existing.entries.length === p.items.length &&
         p.items.every(
@@ -177,9 +192,9 @@ export function commit(state: State, p: Proposal, actor: Actor, now: string): St
   const record: RecordEvent = {
     id: p.id,
     courseId: p.courseId,
-    actor: { ...actor },
+    actor: structuredClone(actor),
     intent: p.intent,
-    source: p.source,
+    source: structuredClone(p.source),
     reason: p.reason,
     confirmed: now,
     entries: fresh.items.map((i) => ({

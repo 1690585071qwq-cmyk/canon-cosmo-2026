@@ -8,7 +8,7 @@ import {
   RotateCcw,
   ChevronLeft,
 } from "lucide-react"
-import { clockPattern, extract } from "../extract"
+import { clockPattern, extract, otherExam, same } from "../extract"
 import { preview, commit } from "../core/write"
 import {
   type Section,
@@ -103,13 +103,13 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
     setText(t)
     const x = extract(t)
     setValues(x.values)
-    setScope(x.scope)
+    setScope(check && x.scope.length > 1 ? [] : x.scope)
     setSelected(fields.filter((f) => x.values[f] !== undefined))
     setError("")
     setWarnings(x.warnings)
     setManual(false)
     setClear([])
-    if (/补考|make[- ]?up|resit|final exam/i.test(t)) setEvent("")
+    setEvent(otherExam(t) ? "" : "midterm")
   }
   function restore() {
     const prior = currentTime(state)
@@ -204,8 +204,12 @@ export default function Editor({ mode, view, close, compare, save, race }: Props
           ? "18:00"
           : "17:30"
         : field === "room"
-          ? "Lab 417"
-          : "Pencil"
+          ? same(field, first.old ?? "", "Lab 417")
+            ? "Lab 314"
+            : "Lab 417"
+          : same(field, first.old ?? "", "Pencil")
+            ? "Pen"
+            : "Pencil"
     const other = preview(state, {
       actor: second,
       id: "Parallel " + state.log.length,

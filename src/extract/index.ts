@@ -20,6 +20,14 @@ export function same(field: Field, a: string, b: string) {
   const tidy = (s: string) => s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ")
   return field === "time" ? a === b : tidy(a) === tidy(b)
 }
+export function otherExam(text: string) {
+  return (
+    /\b(?:make[- ]?up|resit|retake|finals?|quiz)\b|补考|期末|重考|缓考|测验/i.test(text) ||
+    [...text.matchAll(/\b(?:CS|MATH|BIO|STAT|PHYS|CHEM|ECON|ENG|COMP)[ -]?\d{2,4}\b/gi)].some(
+      (m) => normalize(m[0]) !== "cs101",
+    )
+  )
+}
 export function extract(text: string): Parse {
   const warnings: string[] = []
   const p: Parse = { scope: [], values: {}, spans: {}, warnings }
@@ -46,6 +54,7 @@ export function extract(text: string): Parse {
   // An explicit replacement clause names an old time. Mask it without moving UTF-16 offsets.
   const masked = text.replace(/this replaces my \d{1,2}:\d{2} update\b/gi, (m) => " ".repeat(m.length))
   const ambiguous =
+    otherExam(text) ||
     /\b(?:tomorrow|yesterday|next week|make[- ]?up|resit|cancel(?:led|ed)?|instead of|not|except|no longer)\b|明天|后天|补考|取消|不是|不在|改期|别去/i.test(
       text,
     )
@@ -53,7 +62,11 @@ export function extract(text: string): Parse {
     warnings.push("Confirm the event, date and wording manually.")
     return p
   }
-  if (/(?:\d\s*点|[一二三四五六七八九十]点|\d\s*[ap]\.?m\.?\b)/i.test(text))
+  if (
+    /(?:\b(?:or|at|around|until|from|to)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight)\b|\d\s*点|[一二三四五六七八九十]点|\d\s*[ap]\.?m\.?\b)/i.test(
+      text,
+    )
+  )
     warnings.push("Enter an unambiguous 24-hour time.")
   else {
     const times = [...masked.matchAll(/(?<![\d:])(\d{1,2}[:：]\d\d)(?![\d:])/g)]

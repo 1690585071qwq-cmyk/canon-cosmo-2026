@@ -18,7 +18,8 @@ const sameIds = (a: string[], b: string[]) =>
 export function replay(course: Course, records: readonly RecordEvent[]): State {
   const issues: string[] = [],
     byId = new Map<string, RecordEvent>(),
-    tainted = new Set<string>()
+    tainted = new Set<string>(),
+    conflicts: RecordEvent[] = []
   const grouped = new Map<Key, Proof[]>(keys.map((k) => [k, []]))
   for (const record of records) {
     if (
@@ -33,11 +34,11 @@ export function replay(course: Course, records: readonly RecordEvent[]): State {
     if (prev && JSON.stringify(prev) !== JSON.stringify(record)) {
       tainted.add(record.id)
       issues.push("Conflicting ID " + record.id)
-      for (const item of record.entries)
-        if (grouped.has(item.key)) grouped.get(item.key)!.push({ record, entry: item })
+      conflicts.push(record)
     } else byId.set(record.id, record)
   }
-  const log = [...byId.values()]
+  // Keep both sides of a collision so a second replay cannot resurrect a suspect revision.
+  const log = [...byId.values(), ...conflicts]
   for (const record of log)
     for (const entry of record.entries) {
       if (!grouped.has(entry.key)) {
