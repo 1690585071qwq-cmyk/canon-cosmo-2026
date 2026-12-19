@@ -63,6 +63,18 @@ it("does not promote door, arrival, registration, closing or office-hour clocks 
     expect.soft(() => draft(text), text).toThrow()
   }
 })
+it("does not reinterpret an ambiguous afternoon or PM time as an early morning start", () => {
+  for (const n of [
+    "Section B at ３：００ PM.",
+    "Section B at ３：００ ｐ．ｍ．",
+    "B 班下午 ３：００ 开考。",
+    "B 班晚上 7:15 考试。",
+    "Section B at 3:00 pm.",
+  ]) {
+    expect.soft(alerts(n), n).toEqual([])
+    expect.soft(extract(n).values.time, n).toBeUndefined()
+  }
+})
 it("withholds a logistics clock without suppressing an independent room change", () => {
   const text = "Section B now meets in C309. Doors open at 15:30."
   expect(alerts(text)).toEqual(["room"])
@@ -81,12 +93,14 @@ it("explicit exam times survive logistics in an adjacent sentence and preserve t
     ["Section B: doors open at 14:30. The exam starts at 15:30.", "15:30"],
     ["B 班 14:30 开始签到，考试于 15：30 开始。", "15：30"],
     ["B 班 15:30 开考，17:30 交卷。", "15:30"],
+    ["🎓 B 班 １４：３０ 进场，１５：３０ 开考。", "１５：３０"],
     ["Section B starts at 15:30. Please arrive early.", "15:30"],
   ]) {
     const parsed = extract(text)
     expect.soft(parsed.values.time, text).toBe("15:30")
     expect.soft(alerts(text), text).toEqual(["time"])
     const span = parsed.spans.time
+    expect(span?.raw).toEqual(raw)
     if (span) expect(text.slice(span.start, span.end)).toEqual(raw)
   }
 })

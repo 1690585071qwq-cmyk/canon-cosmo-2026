@@ -27,6 +27,7 @@ export type Parse = {
   spans: Partial<Record<Field, Span>>
   scope: Section[]
   warnings: string[]
+  hasOtherClock?: boolean
 }
 export type Source = {
   id: string

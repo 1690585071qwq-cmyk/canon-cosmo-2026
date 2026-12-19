@@ -92,6 +92,10 @@ export function preview(state: State, d: Draft): Proposal {
           value.length <= 80,
         "Use one short, trimmed value.",
       )
+      requireRule(
+        field !== "time" || !parsed.hasOtherClock || parsed.values.time === value,
+        "Confirm the exam start from a separate notice. Arrival and closing times are not start times.",
+      )
       requireRule(field !== "time" || clockPattern.test(value), "Enter time in 24-hour HH:mm format.")
       requireRule(value || head?.entry.value, "Nothing to clear.")
       const manual =

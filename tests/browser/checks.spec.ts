@@ -18,6 +18,29 @@ test("teaching draft follows a custom time and never quotes an abandoned example
   await expect(page.locator(".evidence")).toContainText("18:35")
   await expect(page.locator(".evidence")).not.toContainText("15:30")
 })
+test("an arrival notice updates the room only and a separate exam start keeps the original digits", async ({
+  page: p,
+}) => {
+  await press(p, "Teacher tools")
+  const text = p.getByPlaceholder(/Paste a class/)
+  await text.fill("Section B now meets in C309. Doors open at 15:30.")
+  await expect(p.getByLabel("Time value")).toHaveValue("")
+  await expect(p.getByLabel("Room value")).toHaveValue("C309")
+  await p.getByLabel("Time value").fill("15:30")
+  await press(p, "Preview update")
+  await expect(box(p).getByRole("alert")).toContainText("exam start")
+  await text.fill("🎓 B 班 １４：３０ 进场，１５：３０ 开考。")
+  await expect(p.getByLabel("Time value")).toHaveValue("15:30")
+  await press(p, "Preview update")
+  await expect(box(p).locator(".change")).toHaveCount(1)
+  await expect(box(p).locator(".change")).toContainText("15:30")
+  await press(p, "Confirm update")
+  await press(p, "Done")
+  await p.getByTestId("source-time").click()
+  await expect(p.locator(".evidence")).toContainText("１５：３０")
+  await expect(p.locator("#clock-A")).toHaveText("14:00")
+  await expect(p.locator("#clock-B")).toHaveText("15:30")
+})
 test("a full notice only previews changed fields, preserving the room’s TA source", async ({ page }) => {
   await press(page, "Teacher tools")
   await page

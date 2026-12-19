@@ -13,6 +13,16 @@ function dateMismatch(s: string, date: string) {
     if (compare(m, d, y)) return true
   for (const [, y, m, d] of s.matchAll(/(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/g))
     if (compare(m, d, y)) return true
+  // A short slash date may put the day first. Accept it only when its
+  // interpretation identifies this event. Exclude ISO suffixes and time ranges.
+  for (const [, a, sep, b, y] of s.matchAll(
+    /(?<![\d:/.-])(\d{1,2})([/-])(\d{1,2})(?:\2(\d{4}|\d{2}))?(?![\d:/-])/g,
+  )) {
+    if (sep === "-" && !y && a.length === 1 && b.length === 1) continue
+    const fullYear = y?.length === 2 ? "20" + y : y
+    if (compare(a, b, fullYear) && compare(b, a, fullYear)) return true
+    if (Number(a) !== Number(b) && Number(a) <= 12 && Number(b) <= 12) return true
+  }
   const monthOf = (m: string) => months.indexOf(m.slice(0, 3)) + 1
   for (const [, m, d, y] of s.matchAll(
     new RegExp(monthName + String.raw`\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4})\b)?`, "g"),
@@ -36,6 +46,15 @@ function dateMismatch(s: string, date: string) {
 }
 export function noticeConcern(text: string, date: string): Concern | undefined {
   const s = text.normalize("NFKC").toLowerCase().replaceAll("−", "-")
+  if (
+    /\b(?:today|tomorrow|tonight|yesterday|(?:next|last|this)\s+(?:week|(?:mon(?:day)?|tue(?:sday|s)?|wed(?:nesday)?|thu(?:rsday|rs?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)))\b|昨天|昨日|今天|今日|今晚|明天|明日|后天|(?:本|下|上|这)(?:周|星期|礼拜)/.test(
+      s,
+    )
+  )
+    return {
+      kind: "date",
+      message: "This post uses a relative date. Check the exam date with staff before relying on it.",
+    }
   if (dateMismatch(s, date))
     return {
       kind: "date",

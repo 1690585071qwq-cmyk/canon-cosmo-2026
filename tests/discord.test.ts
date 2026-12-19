@@ -22,6 +22,8 @@ it("Discord · date and zone mismatches cannot become drafts or apparent correct
   for (const [id, body] of [
     ["811", "B 班 1 月 16 日 15:30。"],
     ["812", "Section B starts at 15:30 UTC-5."],
+    ["813", "Section B on 16/1 at 15:30."],
+    ["814", "B 班今天 15:30 开考。"],
   ]) {
     const msg = message(id, body)
     const update = command(commands[1], msg)
@@ -135,6 +137,27 @@ it("Discord · saved pins are checked privately and cannot be recycled as update
   expect((await app.handle(m)).content).toContain("original notice")
   expect(state().log).toHaveLength(3)
   expect(drafts.size).toBe(3)
+})
+it("Discord · admitting students at 15:30 cannot itself change the exam start", async () => {
+  const { app, start, state, drafts } = scenario()
+  const d = await start(message("101", M1.text), teacher, {
+    section: "AB",
+    time: "14:00",
+    room: "Hall A",
+    bring: "one A4 sheet",
+  })
+  await app.handle(click(button(d)))
+  const doors = {
+    ...message("120", "Section B, doors open at 15:30."),
+    timestamp: new Date(Date.now() + 1000).toISOString(),
+  }
+  const reply = await app.handle(command(commands[0], doors, student))
+  expect(reply.content).not.toContain("Unconfirmed update")
+  const attempt = await start(doors, teacher, { section: "B", time: "15:30" })
+  expect(attempt.content).toContain("exam start")
+  expect(attempt.components).toBeUndefined()
+  expect(state().log).toHaveLength(1)
+  expect(drafts.size).toBe(1)
 })
 it("Discord · confirmed posts, versioned snapshot and private section choice", async () => {
   const { app, start, posts, state, drafts } = scenario()
