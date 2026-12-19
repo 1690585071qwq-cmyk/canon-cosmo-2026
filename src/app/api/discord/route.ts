@@ -1,3 +1,4 @@
+import { handler } from "../../../discord/commands"
 import { after } from "next/server"
 import { receive } from "../../../discord/http"
 export const runtime = "nodejs"
@@ -9,11 +10,7 @@ export async function POST(request: Request) {
     key: env.DISCORD_PUBLIC_KEY || "",
     guild: env.DISCORD_GUILD_ID || "",
     channel: env.DISCORD_CHANNEL_ID || "",
-    handler: {
-      async handle() {
-        return { content: "Canon is not configured for this course yet." }
-      },
-    },
+    handler: handler(),
     schedule: after,
   })
 }

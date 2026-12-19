@@ -14,11 +14,14 @@
     "test:e2e": "playwright test",
     "register": "tsx scripts/register.ts",
     "db:init": "tsx scripts/migrate.ts",
-    "format": "prettier --write src tests scripts"
+    "format": "prettier --write src tests scripts",
+    "bot": "tsx scripts/gateway.ts",
+    "roles": "tsx scripts/roles.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/newsreader": "5.3.1",
+    "discord.js": "14.28.1",
     "lucide-react": "1.94.0",
     "next": "16.5.3",
     "pg": "8.23.1",

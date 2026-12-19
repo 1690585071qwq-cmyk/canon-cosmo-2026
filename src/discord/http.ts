@@ -25,7 +25,10 @@ export type Input = {
     target_id?: string
     resolved?: { messages?: Record<string, Message> }
     custom_id?: string
-    components?: { components: { custom_id: string; value: string }[] }[]
+    components?: {
+      component?: { custom_id: string; value: string }
+      components?: { custom_id: string; value: string }[]
+    }[]
   }
 }
 export type Reply = { content: string; components?: unknown[] }
@@ -43,7 +46,7 @@ export function authentic(body: Buffer, headers: Headers, hex: string, now = Dat
   if (
     !/^\d{10}$/.test(ts) ||
     Math.abs(now - Number(ts) * 1000) > 300000 ||
-    !/^\w{128}$/.test(sig) ||
+    !/^[a-f\d]{128}$/i.test(sig) ||
     !/^[a-f\d]{64}$/i.test(hex)
   )
     return false
