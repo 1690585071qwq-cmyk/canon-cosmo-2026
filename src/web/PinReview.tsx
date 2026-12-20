@@ -1,9 +1,76 @@
-import { useState } from "react"
-import { Pin, ArrowRight } from "lucide-react"
-import { type State } from "../core/model"
+import { useId, useState } from "react"
+import { Pin, ArrowRight, ChevronDown } from "lucide-react"
+import { type State, type Key, type Section, display } from "../core/model"
 import { decisionLabel } from "../core/read"
-import { inspectPin, examplePin, unmatchedPin, auditNote } from "../core/pin"
-import { Modal } from "./Pieces"
+import { inspectPin, examplePin, unmatchedPin, auditNote, pinTrail } from "../core/pin"
+import { Modal, ProofText } from "./Pieces"
+
+function PinEvidence({
+  state,
+  count,
+  field,
+  name,
+  unchanged,
+}: {
+  state: State
+  count: number
+  field: Key
+  name: string
+  unchanged: boolean
+}) {
+  const [open, show] = useState(false)
+  const id = useId()
+  const trail = open ? pinTrail(state, count, field) : []
+  const text = open ? "Hide evidence" : unchanged ? "View source" : "Trace this change"
+  return (
+    <section className="pinEvidence">
+      <button
+        type="button"
+        className="link"
+        aria-label={text + " for Section " + name}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => show(!open)}
+      >
+        {text} <ChevronDown aria-hidden="true" />
+      </button>
+      <div id={id} hidden={!open}>
+        {open &&
+          (trail.length ? (
+            <ol>
+              {trail.map(({ atPin, current, proof }) => {
+                const flag = proof.record.intent === "flag"
+                const hold = state.cells[field].status === "hold"
+                const stage = flag
+                  ? "Disputed"
+                  : current
+                    ? "Current"
+                    : atPin
+                      ? "Saved copy"
+                      : proof.record.intent === "resolve"
+                        ? "Earlier ruling"
+                        : "Earlier update"
+                return (
+                  <li key={proof.record.id}>
+                    <div className="pinStep">
+                      <span>
+                        {stage}
+                        {hold && " · On hold"}
+                      </span>
+                      <b>{display(proof.entry.value)}</b>
+                    </div>
+                    <ProofText proof={proof} section={field[0] as Section} />
+                  </li>
+                )
+              })}
+            </ol>
+          ) : (
+            <p className="sub">No confirmed source yet. Ask the course lead.</p>
+          ))}
+      </div>
+    </section>
+  )
+}
 
 export default function PinReview({
   state,
@@ -101,7 +168,7 @@ export default function PinReview({
               </div>
             </div>
             {(details ? result.rows : result.differences).map((row) => (
-              <div key={row.key} className="auditDiff">
+              <div key={result.count + row.key} className="auditDiff">
                 <b>Section {row.name}</b>
                 <span className={"trailFlag " + (row.status === "current" ? "matches" : "")}>
                   {row.status === "current"
@@ -116,13 +183,20 @@ export default function PinReview({
                 </span>
                 <div>
                   <span>{row.was}</span>
-                  {row.status !== "current" && (
+                  {row.status !== "current" && row.was !== row.now && (
                     <>
                       <ArrowRight aria-label="Now" />
                       <strong>{row.now}</strong>
                     </>
                   )}
                 </div>
+                <PinEvidence
+                  state={state}
+                  count={result.count}
+                  field={row.key}
+                  name={row.name}
+                  unchanged={row.status === "current"}
+                />
               </div>
             ))}
             {result.differences.length < result.rows.length && (

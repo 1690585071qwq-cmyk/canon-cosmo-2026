@@ -254,29 +254,48 @@ export function handler(
       if (data?.name === commands[0]) {
         const copy = m.message_snapshots?.[0]?.message.content ?? m.content
         if (resemblesPin(copy ?? "")) {
-          const report = inspectPin(await store.get(), copy)
+          const state = await store.get()
+          const report = inspectPin(state, copy)
           if (!report) return { content: unmatchedPin }
-          const changes = report.differences.map((r) => {
-            const reason =
-              r.status === "newSource"
-                ? "New source"
-                : r.status === "changed"
-                  ? "Value changed"
-                  : r.status === "settled"
-                    ? "Now confirmed"
-                    : "Ask the lead"
-            return "Section " + r.name + " · " + reason + " · " + safe(r.was) + " → " + safe(r.now)
-          })
-          return {
-            content: [
+          const format = (links: boolean) => {
+            const changes = report.differences.map((r) => {
+              const reason =
+                r.status === "newSource"
+                  ? "New source"
+                  : r.status === "changed"
+                    ? "Value changed"
+                    : r.status === "settled"
+                      ? "Now confirmed"
+                      : "Ask the lead"
+              const head = state.cells[r.key].current
+              const url =
+                links && r.status !== "unresolved" && head && visible(head, sections)
+                  ? head.record.source.url
+                  : null
+              const brief = (s: string) => safe(s).trim().replace(/ +/g, " ")
+              const latest = url ? "[" + brief(r.now) + "](" + url + ")" : brief(r.now)
+              return (
+                "Section " +
+                r.name +
+                " · " +
+                reason +
+                " · " +
+                (r.was === r.now ? latest : brief(r.was) + " → " + latest)
+              )
+            })
+            return [
               "**Saved pin · " + report.matches + " / " + report.rows.length + " answers still match**",
               ...changes,
               changes.length
                 ? "Review the current summary with staff."
                 : "All six references match too.",
               auditNote,
-            ].join("\n"),
+            ].join("\n")
           }
+          const content = format(true)
+          // Long author-supplied room names can use up the message budget.
+          // Keep the differences if all links would push this over the limit.
+          return { content: content.length > 1950 ? format(false) : content }
         }
         // Only the context-menu target is guaranteed by the message-content exception.
         // Supply both sections now, without relying on a second REST fetch.

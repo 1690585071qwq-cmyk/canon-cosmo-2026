@@ -1,5 +1,5 @@
-import { keys, label, display, type Field, type Cell, type State } from "./model"
-import { summary, decisionLabel } from "./read"
+import { keys, label, display, sections, type Key, type Field, type Cell, type State } from "./model"
+import { summary, decisionLabel, readerProof } from "./read"
 import { replay } from "./replay"
 import { same } from "../extract"
 
@@ -24,6 +24,28 @@ export function savedAt(state: State, count: number) {
 export function examplePin(state: State, count: number) {
   const past = savedAt(state, count)
   return past ? summary(past, past.log[count - 1].confirmed) : ""
+}
+
+// Keep the field as seen in the pin, then only its subsequent changes. Include
+// challenges even if a ruling later kept the same value. This is a shared view.
+export function pinTrail(state: State, count: number, key: Key) {
+  const past = savedAt(state, count)
+  if (!past || state.issues.length || state.cells[key].status === "pending") return []
+  const cell = past.cells[key]
+  const baseline = new Set([cell.current, ...cell.disputes].map((p) => p?.record.id))
+  return state.log.flatMap((record, index) => {
+    if (index < count && !baseline.has(record.id)) return []
+    const entry = record.entries.find((e) => e.key === key)
+    if (!entry) return []
+    return [
+      {
+        atPin: index < count,
+        current:
+          state.cells[key].status === "confirmed" && state.cells[key].current?.record.id === record.id,
+        proof: readerProof({ record, entry }, sections),
+      },
+    ]
+  })
 }
 function rowValue(state: State, cell: Cell) {
   if (cell.status === "hold") return "On hold"

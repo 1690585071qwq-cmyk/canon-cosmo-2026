@@ -86,6 +86,65 @@ main > .pinActions {
 .auditDiff svg {
   width: 16px;
 }
+.pinEvidence {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+.pinEvidence .link {
+  min-height: 36px;
+  font-size: 14px;
+}
+.pinEvidence button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.pinEvidence ol {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.pinEvidence li {
+  position: relative;
+  padding: 0 0 15px 18px;
+  border-left: 2px solid #d3dcfa;
+  margin-left: 5px;
+}
+.pinEvidence li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.pinEvidence li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px #ebefff;
+}
+.pinEvidence .pinStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pinStep b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: #2038ba;
+  overflow-wrap: anywhere;
+}
+.pinEvidence .proofText {
+  padding: 12px;
+}
+.pinEvidence .proofText q {
+  font-size: 17px;
+}
 @media (max-width: 500px) {
   .pinActions {
     gap: 5px 12px;

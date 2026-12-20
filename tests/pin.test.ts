@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 import { initial, M6, recordPost, S1, teacher, makeSource } from "../src/demo/scenario"
-import { examplePin, inspectPin, savedAt, nonOriginal } from "../src/core/pin"
+import { examplePin, inspectPin, savedAt, nonOriginal, pinTrail } from "../src/core/pin"
 import { decisionLabel, summary } from "../src/core/read"
 import { replay } from "../src/core/replay"
 import { preview } from "../src/core/write"
@@ -27,6 +27,35 @@ it("a historically accurate pin can have six correct answers and one superseded 
     differences: [],
   })
   expect(JSON.stringify(start)).toBe(before)
+})
+it("a saved copy follows only the requested field through the intervening decisions", () => {
+  const s = recordPost(initial(), M6, "D6")
+  const trail = pinTrail(s, 2, "B.time")
+  expect(trail.map((t) => [t.proof.record.id, t.proof.entry.value, t.atPin, t.current])).toEqual([
+    ["D1", "14:00", true, false],
+    ["D3", "16:00", false, false],
+    ["D6", "14:00", false, true],
+  ])
+  expect(trail.every((t) => t.proof.record.entries.length === 1 && t.proof.record.actor.id === "")).toBe(
+    true,
+  )
+  expect(pinTrail(s, 2, "A.time").map((t) => t.proof.record.id)).toEqual(["D1"])
+  expect(pinTrail(s, 3, "B.time").map((t) => t.proof.record.id)).toEqual(["D3", "D6"])
+  expect(pinTrail(s, 5, "B.time")).toEqual([])
+})
+it("a pin cannot show a held field as current or expose a section-only notice", () => {
+  const held = recordPost(initial(), S1, "C4", "flag", "Office notice")
+  const before = pinTrail(held, 3, "B.time")
+  expect(before.map((t) => t.proof.record.id)).toEqual(["D3", "C4"])
+  expect(before.every((t) => !t.current)).toBe(true)
+  expect(pinTrail(held, 4, "B.time").map((t) => t.atPin)).toEqual([true, true])
+  const s = initial()
+  s.log[1].source.audience = ["A"]
+  s.log[1].source.url = "https://example.org/restricted"
+  const redacted = pinTrail(s, 2, "A.room")[0].proof.record
+  expect(redacted.source.text).toBe("")
+  expect(redacted.source.url).toBeUndefined()
+  expect(redacted.source.author).toBeNull()
 })
 it("scope, evidence, event, content and history all have to match", () => {
   const s = initial(),

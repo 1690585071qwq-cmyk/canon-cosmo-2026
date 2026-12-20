@@ -130,6 +130,10 @@ it("Discord · saved pins are checked privately and cannot be recycled as update
   await write("600", M6.text, { section: "B", time: "14:00" })
   const refs = await lookup(copy.slice(copy.indexOf("CS101")))
   expect(refs.content).toMatch(/6 \/ 6[\s\S]*New source[\s\S]*Ref 1[\s\S]*Ref 3/)
+  expect(refs.content).toContain("[14:00 Ref 3](https://discord.com/channels/sandbox/course/600)")
+  expect(refs.content).not.toContain("course/100")
+  state().log[2].source.audience = ["B"]
+  expect((await lookup(copy)).content).not.toContain("course/600")
   expect(refs.components).toBeUndefined()
   expect((await lookup(copy.replace("A4", "A3"))).content).toContain("Cannot match")
   const m = command(commands[1], message("470", copy))
