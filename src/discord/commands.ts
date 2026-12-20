@@ -120,7 +120,13 @@ function editModal(i: Input, c: Settings): Modal | undefined {
     custom_id: ["edit", intent, m.id, String(version), m.author.id].join(":"),
     components: [
       item("Section · A, B or AB", "section", parsed.scope.join(""), true),
-      item("Time · HH:mm (blank skips)", "time", parsed.values.time),
+      item(
+        intent === "publish" && parsed.timeReview && !parsed.values.time
+          ? "Time · START HH:mm if verified separately"
+          : "Time · HH:mm (blank skips)",
+        "time",
+        parsed.values.time,
+      ),
       item("Room · blank skips, CLEAR removes", "room", parsed.values.room),
       item("Materials · blank skips, CLEAR removes", "bring", parsed.values.bring),
       ...(intent === "publish" ? [] : [item("Reason · review before submitting", "reason", "", true)]),
@@ -173,14 +179,17 @@ function render(s: State, src: Source, section: Section): Reply {
         if (!p) return ""
         const ref = p.record.source
         const text = safe(display(p.entry.value))
-        const shown = ref.url && visible(p, [section]) ? "[" + text + "](" + ref.url + ")" : text
+        const link = ref.url && visible(p, [section]) ? ref.url : undefined
+        const manual = p.entry.manual && p.record.intent === "publish"
+        const shown = link && !manual ? "[" + text + "](" + link + ")" : text
         return (
           shown +
           " · " +
           p.record.actor.role +
           " · " +
           timeLabel(p.record.confirmed) +
-          (p.entry.manual ? " · manual" : "")
+          (p.entry.manual ? " · manual" : "") +
+          (manual && link ? " · [context](" + link + ")" : "")
         )
       })
       .filter(Boolean)
@@ -273,7 +282,12 @@ export function handler(
                   ? head.record.source.url
                   : null
               const brief = (s: string) => safe(s).trim().replace(/ +/g, " ")
-              const latest = url ? "[" + brief(r.now) + "](" + url + ")" : brief(r.now)
+              const latest =
+                head?.entry.manual && head.record.intent === "publish" && r.status !== "unresolved"
+                  ? brief(r.now) + " · manual" + (url ? " · [context](" + url + ")" : "")
+                  : url
+                    ? "[" + brief(r.now) + "](" + url + ")"
+                    : brief(r.now)
               return (
                 "Section " +
                 r.name +
@@ -396,11 +410,23 @@ export function handler(
       for (const f of fields) if (input[f]) values[f] = input[f] === "CLEAR" ? "" : input[f]
       if (Object.values(values).some((v) => /[\x60@<>\[\]_*|~\\]|https?:\/\//i.test(v)))
         throw new RuleError("Use plain values without mentions, links or formatting.")
+      // In a modal an empty clock can mean that the notice only mentions
+      // a different activity. Require an explicit teacher decision for it.
+      const explicit = action === "publish" && values.time?.match(/^START\s+(\d{2}:\d{2})$/i)
+      if (explicit) values.time = explicit[1]
       const changes = selections(requested, values)
       if (who.role === "TA" && (action !== "publish" || changes.some((x) => x.field !== "room")))
         throw new RuleError(
           "No permission for this change. A TA may publish room changes only. Reopen Preview update and leave Time and Materials blank.",
         )
+      if (action === "publish" && values.time && !explicit) {
+        const parsed = extract(m.content)
+        if (parsed.timeReview && parsed.values.time !== values.time)
+          throw new RuleError(
+            parsed.timeReview +
+              " Verify the exam start separately. Reopen Preview update and enter START HH:mm for a manual decision, or leave Time blank.",
+          )
+      }
       const p = preview(state, {
         actor: who,
         id: i.id,
@@ -409,6 +435,7 @@ export function handler(
         source,
         changes,
         reason: input.reason,
+        manualTime: !!explicit,
       })
       const lines = p.items.map((x) => {
         if (p.intent !== "publish") {
@@ -445,6 +472,9 @@ export function handler(
       const content = [
         "**Review " + review + " · CS101 midterm · UTC+8**",
         previewText(m.content),
+        p.manualTime
+          ? "Manual exam start · You verified this time separately. Confirming will replace the start."
+          : "",
         ...lines,
         p.reason ? "Reason · " + previewText(p.reason) : "",
         effect,

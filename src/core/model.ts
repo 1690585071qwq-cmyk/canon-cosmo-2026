@@ -27,7 +27,7 @@ export type Parse = {
   spans: Partial<Record<Field, Span>>
   scope: Section[]
   warnings: string[]
-  hasOtherClock?: boolean
+  timeReview?: string
 }
 export type Source = {
   id: string
@@ -63,6 +63,7 @@ export type Proposal = {
   items: Item[]
   reason: string
   created: string
+  manualTime?: boolean
 }
 export type Entry = {
   key: Key

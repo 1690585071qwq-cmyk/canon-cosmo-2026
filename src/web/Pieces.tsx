@@ -145,6 +145,14 @@ export function ProofText({ proof, section }: { proof: Proof; section: Section }
         </span>
         <span>v{e.revision}</span>
       </div>
+      {canSee &&
+        r.source.text &&
+        e.manual &&
+        r.intent === "publish" &&
+        e.key.endsWith(".time") &&
+        extract(r.source.text).values.time !== e.value && (
+          <small>Original notice for context. The start was entered separately.</small>
+        )}
       {canSee && r.source.text && (
         <Quote source={r.source} field={e.manual ? undefined : (e.key.slice(2) as Field)} />
       )}

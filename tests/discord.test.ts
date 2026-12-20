@@ -358,3 +358,56 @@ it("Discord · an unsafe pin, unrelated section or invisible post cannot be save
   expect((await app.handle(click(button(draft)))).content).toContain("Source changed")
   expect(state().log).toHaveLength(0)
 })
+it("Discord · multi-clock notice fills only the explicit start and keeps its source", async () => {
+  const { app, start, drafts, state } = scenario()
+  const m = message("550", "Section B: the exam starts at 15:45 and ends at 17:45. <@10>")
+  const modal = app.modal!(command(commands[1], m))!
+  expect(modal.components[1]).toMatchObject({ component: { custom_id: "time", value: "15:45" } })
+  const reply = await start(m, teacher, { section: "B", time: "15:45" })
+  expect(reply.content).not.toContain("manual")
+  expect([...drafts.values()][0].items[0]).toMatchObject({ manual: false, value: "15:45" })
+  await app.handle(click(button(reply)))
+  expect(state().cells["B.time"].current?.entry).toMatchObject({ manual: false, value: "15:45" })
+})
+it("Discord · a teacher can submit a separately checked time without approving an incidental clock", async () => {
+  const { app, start, drafts, state } = scenario()
+  const m = message("551", "B 班 15:20 开始安检，考试时间不变。 <@10>")
+  const modal = app.modal!(command(commands[1], m))!
+  expect(modal.components[1]).toMatchObject({
+    label: expect.stringContaining("START HH:mm"),
+    component: { custom_id: "time" },
+  })
+  expect((modal.components[1] as { component: { value?: string } }).component.value).toBeUndefined()
+  const attempt = await start(m, teacher, { section: "B", time: "15:20" })
+  expect(attempt.content).toContain("START HH:mm")
+  expect(attempt.components).toBeUndefined()
+  expect(drafts.size).toBe(0)
+  const reply = await start(m, teacher, { section: "B", time: "START 15:45" })
+  expect(reply.content).toContain("Manual exam start")
+  expect(reply.content).toContain("B.time")
+  expect(reply.content).toContain("15:45")
+  expect(state().log).toHaveLength(0)
+  expect((await app.handle(click(button(reply), assistant))).content).not.toContain("Saved")
+  expect(state().log).toHaveLength(0)
+  expect((await app.handle(click(button(reply)))).content).toContain("Saved")
+  expect(state().cells["B.time"].current?.entry).toMatchObject({ manual: true, value: "15:45" })
+  expect(state().cells["A.time"].current).toBeNull()
+  expect(state().log[0].source.text).toBe(m.content)
+})
+it("Discord · manual decisions cannot create a dispute, change an unauthorized slot or reuse an edited source", async () => {
+  const { app, start, state, posts } = scenario()
+  const msg = "Section B: doors open at 15:20."
+  const m = message("552", msg)
+  const v = { section: "B", time: "START 15:45" }
+  for (const result of [
+    await start(m, teacher, { ...v, section: "A" }),
+    await start(m, teacher, { ...v, time: "START 25:45" }),
+    await start(m, teacher, { ...v, reason: "hold" }, commands[2]),
+    await start(message("553", msg, assistant), assistant, v),
+  ])
+    expect(result.components).toBeUndefined()
+  const reply = await start(m, teacher, v)
+  posts.set(m.id, { ...m, content: "Changed original" })
+  expect((await app.handle(click(button(reply)))).content).toContain("Source changed")
+  expect(state().log).toHaveLength(0)
+})

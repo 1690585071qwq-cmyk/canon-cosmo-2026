@@ -12,6 +12,7 @@ dialog {
   width: min(550px, 94vw);
   max-height: 92dvh;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 88px;
 }
 dialog::backdrop {
   background: rgba(23, 32, 56, 0.38);
@@ -433,4 +434,31 @@ mark {
   .branch {
     padding: 15px;
   }
+}
+.modalBody .startReview {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  background: #fff6e3;
+  border: 1px solid #efce91;
+  color: #633910;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.modalBody label.startReview {
+  cursor: pointer;
+}
+.startReview input,
+.startReview svg {
+  flex: 0 0 auto;
+  margin: 2px 0;
+  width: 18px;
+  height: 18px;
+}
+.startReview strong {
+  font-weight: 750;
 }

@@ -31,6 +31,7 @@ export type Draft = {
   source: Source
   changes: Selection[]
   reason?: string
+  manualTime?: boolean
   at: string
 }
 export function preview(state: State, d: Draft): Proposal {
@@ -71,6 +72,9 @@ export function preview(state: State, d: Draft): Proposal {
     "Use a notice for this course and exam.",
   )
   const parsed = extract(source.text)
+  const manualTime =
+    d.manualTime === true && intent === "publish" && changes.some((c) => c.field === "time")
+  requireRule(!d.manualTime || manualTime, "Only a published exam start can be verified manually.")
   const items: Item[] = changes
     .map(({ section, field, value }): Item | null => {
       const key = slot(section, field)
@@ -93,12 +97,17 @@ export function preview(state: State, d: Draft): Proposal {
         "Use one short, trimmed value.",
       )
       requireRule(
-        field !== "time" || !parsed.hasOtherClock || parsed.values.time === value,
-        "Confirm the exam start from a separate notice. Arrival and closing times are not start times.",
+        field !== "time" ||
+          intent === "resolve" ||
+          !parsed.timeReview ||
+          parsed.values.time === value ||
+          manualTime,
+        "Verify the exam start separately before using a manual time.",
       )
       requireRule(field !== "time" || clockPattern.test(value), "Enter time in 24-hour HH:mm format.")
       requireRule(value || head?.entry.value, "Nothing to clear.")
       const manual =
+        (manualTime && field === "time") ||
         source.kind === "manual" ||
         parsed.values[field] === undefined ||
         !same(field, parsed.values[field]!, value) ||
@@ -158,6 +167,7 @@ export function preview(state: State, d: Draft): Proposal {
     items,
     reason,
     created: at,
+    ...(manualTime && items.some((i) => i.key.endsWith(".time")) ? { manualTime: true } : {}),
   }
 }
 export function commit(state: State, p: Proposal, actor: Actor, now: string): State {

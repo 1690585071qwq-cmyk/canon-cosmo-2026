@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   ArrowRight,
   ClipboardPaste,
@@ -57,6 +57,7 @@ function defaults(mode: Mode, state: State) {
     )
   return makeSource("Paste", "", student, "", "paste")
 }
+const verifyHint = "Verify the exam start and check the box, or uncheck Time."
 const roleFor = (mode: Mode) =>
   mode === "check" ? student : mode === "flag" ? second : mode === "resolve" ? lead : teacher
 const titles: Record<Mode, string> = {
@@ -86,7 +87,8 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
   const [selected, setSelected] = useState<Field[]>(
     resolve ? ["time"] : fields.filter((f) => parsed.values[f]),
   )
-  const [warnings, setWarnings] = useState(parsed.warnings)
+  const [verifiedStart, setVerifiedStart] = useState(false)
+  const verifyBox = useRef<HTMLInputElement>(null)
   const [reason, setReason] = useState(
     flag ? "The exam office schedule conflicts with the teacher’s announcement." : "",
   )
@@ -98,11 +100,21 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
   const [event, setEvent] = useState("midterm")
   const [raced, setRaced] = useState(false)
   const act = flag ? "flag" : resolve ? "resolve" : "publish"
-  const sourceValues = extract(text).values
-  const concern = noticeConcern(text, state.course.date)
-  const pinMode = editable && resemblesPin(text)
+  const parsedText = extract(text)
+  const sourceValues = parsedText.values
+  const warnings = parsedText.warnings.filter((w) => !w.startsWith("Select"))
   const denied = (f: Field) =>
     !check && scope.some((s) => !permitted(who, state.course, slot(s, f), act))
+  const reviewStart =
+    mode === "publish" &&
+    !!parsedText.timeReview &&
+    selected.includes("time") &&
+    !!values.time &&
+    clockPattern.test(values.time.trim()) &&
+    values.time.trim() !== sourceValues.time &&
+    !denied("time")
+  const concern = noticeConcern(text, state.course.date)
+  const pinMode = editable && resemblesPin(text)
   const confirmText = flag ? "Confirm discrepancy" : resolve ? "Confirm resolution" : "Confirm update"
   function fill(t: string, from?: Source) {
     setSource(from ?? makeSource("Draft", t, who, "", check ? "paste" : "manual"))
@@ -112,7 +124,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
     setScope(check && x.scope.length > 1 ? [] : x.scope)
     setSelected(fields.filter((f) => x.values[f] !== undefined))
     setError("")
-    setWarnings(x.warnings)
+    setVerifiedStart(false)
     setManual(false)
     setClear([])
     const issue = noticeConcern(t, state.course.date)
@@ -136,6 +148,10 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
     fill(seed.text, seed)
   }
   function choose(f: Field, on: boolean) {
+    if (f === "time") {
+      setVerifiedStart(false)
+      setError("")
+    }
     setSelected((prev) => (on ? [...new Set([...prev, f])] : prev.filter((v) => v !== f)))
   }
   function prepare() {
@@ -159,6 +175,11 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
         if (f === "time" && !clockPattern.test(v))
           throw Error("Use 24-hour HH:mm time, for example 16:00.")
         chosen[f] = v
+      }
+      if (reviewStart && !verifiedStart) {
+        verifyBox.current?.focus({ preventScroll: true })
+        verifyBox.current?.parentElement?.scrollIntoView({ block: "center", behavior: "instant" })
+        throw Error(verifyHint)
       }
       const at = now(),
         seq = state.log.length + 1
@@ -184,6 +205,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
           at,
           source: finalSource,
           changes: selections(scope, chosen),
+          manualTime: reviewStart && verifiedStart,
           reason,
         }),
       )
@@ -233,6 +255,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
     setRaced(true)
   }
   const head = state.cells["B.time"]
+  const inlineWarning = reviewStart && error === verifyHint
   const errorUI = error && (
     <div role="alert" className="formError">
       <TriangleAlert />
@@ -252,6 +275,15 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
           <div className="quoted">
             <Quote source={p.source} />
           </div>
+        )}
+        {p.manualTime && (
+          <p className="startReview" role="status">
+            <TriangleAlert aria-hidden="true" />
+            <span>
+              <strong>Manual exam start</strong> You verified this time separately. Confirming will
+              replace the current start with your entry.
+            </span>
+          </p>
         )}
         {p.items.map((i) => {
           if (p.intent !== "publish") {
@@ -289,7 +321,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
               </div>
               <small>
                 {i.previous ? "Replaces " + i.previous : "First decision"} · v{i.expectedRevision}{" "}
-                {i.manual ? "· Manually confirmed" : "· From original"}
+                {i.manual ? "· Manual entry" : "· From original"}
               </small>
             </div>
           )
@@ -349,7 +381,14 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
       <div className="formTop">
         <span className="tag">Simulated {who.role}</span>
         {mode === "publish" && (
-          <button className="link" onClick={() => setWho(who === ta ? teacher : ta)}>
+          <button
+            className="link"
+            onClick={() => {
+              setVerifiedStart(false)
+              setWho(who === ta ? teacher : ta)
+              setError("")
+            }}
+          >
             Switch to {who === ta ? "teacher" : "TA"}
           </button>
         )}
@@ -418,16 +457,25 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
               <Quote source={source} />
             </div>
           )}
-          {editable && warnings.some((w) => !w.startsWith("Select")) && (
-            <p className="sub">
-              {warnings.filter((w) => !w.startsWith("Select")).join(" ")} Use Edit fields to complete the
-              check.
+          {editable && warnings.length > 0 && (
+            <p className="sub" role="status">
+              {warnings.join(" ")}{" "}
+              {mode === "publish" && parsedText.timeReview && !sourceValues.time
+                ? "Leave Time blank, or enter a start you verified separately."
+                : "Review the fields below."}
             </p>
           )}
           <div className="formGrid">
             <label>
               Event
-              <select value={event} onChange={(e) => setEvent(e.target.value)}>
+              <select
+                value={event}
+                onChange={(e) => {
+                  setVerifiedStart(false)
+                  setError("")
+                  setEvent(e.target.value)
+                }}
+              >
                 <option value="">Choose event</option>
                 <option value="midterm">CS101 midterm</option>
               </select>
@@ -437,7 +485,11 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
               <select
                 value={scope.join("")}
                 disabled={!editable}
-                onChange={(e) => setScope(e.target.value.split("") as Section[])}
+                onChange={(e) => {
+                  setVerifiedStart(false)
+                  setError("")
+                  setScope(e.target.value.split("") as Section[])
+                }}
               >
                 <option value="">Choose section</option>
                 <option value="A">Section A</option>
@@ -504,6 +556,29 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
                       </label>
                     )}
                   </div>
+                  {f === "time" && reviewStart && (
+                    <label className="startReview">
+                      <input
+                        type="checkbox"
+                        ref={verifyBox}
+                        checked={verifiedStart}
+                        onChange={(e) => {
+                          setVerifiedStart(e.target.checked)
+                          setError("")
+                        }}
+                      />
+                      <span>
+                        I verified <strong>{values.time}</strong> separately as the exam start for{" "}
+                        {scope.length === 2
+                          ? "both sections"
+                          : scope.length
+                            ? "Section " + scope[0]
+                            : "the selected section"}
+                        . Save it as a manual decision.
+                      </span>
+                    </label>
+                  )}
+                  {f === "time" && inlineWarning && errorUI}
                   {selected.includes(f) && denied(f) && (
                     <small className="danger">
                       No permission to change {label[f].toLowerCase()}. Uncheck it.
@@ -530,7 +605,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
           )}
         </>
       )}
-      {errorUI}
+      {!inlineWarning && errorUI}
       <footer>
         <button className="btn" onClick={close}>
           Cancel

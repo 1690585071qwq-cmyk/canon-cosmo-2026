@@ -46,6 +46,8 @@ const posts = [
   forwarded,
   post("105", M5.text, "999"),
   post("106", M6.text),
+  post("107", "Section B: the exam starts at 15:45 and ends at 17:45."),
+  post("108", "B 班 15:20 开始安检，考试时间不变。"),
 ]
 const env: NodeJS.ProcessEnv = {
   PATH: process.env.PATH,
@@ -167,6 +169,7 @@ async function publish(m: Message, fields: Record<string, string>) {
     }),
   )
   assert.match(draft.content, /Review publish/)
+  if (fields.time?.startsWith("START ")) assert.match(draft.content, /Manual exam start/)
   const button = (draft.components![0] as { components: { custom_id: string }[] }).components[0]
     .custom_id
   const saved = await request("confirm " + m.id, make(3, uid, { custom_id: button }))
@@ -214,7 +217,25 @@ try {
     invoke({ ...oldPin, content: oldPin.content.replace("B204", "C429") }),
   )
   assert.match(changed.content, /Cannot match/)
-  assert.equal((await new Ledger(course).get()).log.length, 4)
+  const ledger = new Ledger(course)
+  assert.equal((await ledger.get()).log.length, 4)
+  await publish(posts[6], { section: "B", time: "15:45" })
+  const automatic = (await ledger.get()).cells["B.time"].current!
+  assert.equal(automatic.entry.value, "15:45")
+  assert.equal(automatic.entry.manual, false)
+  const incidental = await request("unchanged time", invoke(posts[7]))
+  assert.doesNotMatch(incidental.content, /Unconfirmed update/)
+  const verifiedPin = await publish(posts[7], { section: "B", time: "START 15:55" })
+  const verified = await ledger.get()
+  assert.equal(verified.log.length, 6)
+  assert.equal(verified.cells["B.time"].current?.entry.value, "15:55")
+  assert.equal(verified.cells["B.time"].current?.entry.manual, true)
+  assert.equal(verified.cells["B.time"].current?.record.source.text, posts[7].content)
+  assert.equal(verified.cells["A.time"].current?.entry.value, "14:00")
+  assert.match(verifiedPin, /15:55/)
+  const refreshed = await request("manual start after reload", invoke(forwarded))
+  assert.match(refreshed.content, /15:55/)
+  assert.match(refreshed.content, /manual/i)
   console.log(
     JSON.stringify(
       {
@@ -224,7 +245,7 @@ try {
         tampered: 401,
         flags: 64,
         delayMs: 3200,
-        decisions: 4,
+        decisions: 6,
         metrics,
       },
       null,
