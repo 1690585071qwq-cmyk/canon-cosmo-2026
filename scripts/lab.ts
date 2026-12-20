@@ -1,3 +1,9 @@
+export function verifyCommands(installed: { name: string; type: number }[], expected: string[]) {
+  const present = installed.filter((c) => c.type === 3).map((c) => c.name)
+  if (expected.some((name) => present.filter((n) => n === name).length !== 1))
+    throw Error("Discord did not return all expected guild message commands. Verify the installation.")
+}
+
 export type LabRole = { id: string; name: string; permissions: string; managed: boolean }
 export function roleMap(roles: LabRole[], guild: string) {
   const everyone = roles.find((r) => r.id === guild)

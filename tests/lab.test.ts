@@ -1,5 +1,13 @@
 import { it, expect } from "vitest"
-import { roleMap, mergeSettings, installation } from "../scripts/lab"
+import { roleMap, mergeSettings, installation, verifyCommands } from "../scripts/lab"
+it("verifies registered message commands by type as well as name without touching other commands", () => {
+  const commands = ["Check with Canon", "Preview update"]
+  const good = commands.map((name) => ({ name, type: 3 }))
+  expect(() => verifyCommands([...good, { type: 1, name: "other" }], commands)).not.toThrow()
+  for (const bad of [[good[0]], [...good, good[0]], [good[0], { ...good[1], type: 1 }]]) {
+    expect(() => verifyCommands(bad, commands)).toThrow()
+  }
+})
 const guild = "10000000000000001"
 const roles = ["@everyone", "Canon Lead", "Canon Teacher", "Canon TA"].map((name, i) => ({
   id: String(BigInt(guild) + BigInt(i)),

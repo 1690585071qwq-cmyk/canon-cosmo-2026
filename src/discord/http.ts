@@ -61,7 +61,7 @@ export function authentic(body: Buffer, headers: Headers, hex: string, now = Dat
     return false
   }
 }
-export async function editOriginal(i: Input, reply: Reply) {
+export async function patchOriginal(i: Input, reply: Reply) {
   const url =
     "https://discord.com/api/v10/webhooks/" +
     i.application_id +
@@ -70,11 +70,17 @@ export async function editOriginal(i: Input, reply: Reply) {
     "/messages/@original"
   const result = await fetch(url, {
     method: "PATCH",
+    redirect: "error",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ...reply, allowed_mentions: hidden.allowed_mentions }),
     signal: AbortSignal.timeout(6000),
   })
   if (!result.ok) throw new Error("Private edit failed")
+  return result
+}
+export async function editOriginal(i: Input, reply: Reply) {
+  const response = await patchOriginal(i, reply)
+  await response.body?.cancel()
 }
 export interface Transport {
   app: string

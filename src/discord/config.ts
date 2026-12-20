@@ -50,6 +50,7 @@ export async function discordRequest<T>(path: string, method = "GET", body?: unk
     method,
     signal: AbortSignal.timeout(4500),
     cache: "no-store",
+    redirect: "error",
     headers: {
       Authorization: "Bot " + process.env.DISCORD_BOT_TOKEN,
       "Content-Type": "application/json",

@@ -17,7 +17,7 @@ import {
   sourceId,
   selections,
 } from "../core/model"
-import { summary, check, visible, statusText, scopeNote } from "../core/read"
+import { summary, check, visible, statusText, scopeNote, decisionLabel } from "../core/read"
 import { preview, RuleError, stale } from "../core/write"
 import { Ledger } from "../store/postgres"
 import { settings, identify, api, type Settings, type DiscordApi } from "./config"
@@ -49,6 +49,19 @@ function noticeError(m: Message, c: Settings) {
 }
 const now = () => new Date().toISOString()
 const safe = (s: string) => s.replace(/[\x00-\x1f`\\*_{}\[\]()<>~|@#]/g, " ")
+function previewText(text: string) {
+  return safe(
+    text
+      .replace(/<@!?\d+>/g, "")
+      .replace(/<@&\d+>/g, "")
+      .replace(/<#\d+>/g, ""),
+  ).trim()
+}
+function pinButton(s: State, who: Actor) {
+  return who.role !== "Student" && s.log.length && !s.issues.length
+    ? [button("Get pin text", ["pin", "current", String(s.log.length), "0", who.id].join(":"))]
+    : []
+}
 function target(i: Input) {
   const id = i.data?.target_id
   const m = id ? i.data?.resolved?.messages?.[id] : undefined
@@ -164,15 +177,16 @@ function render(s: State, src: Source, section: Section): Reply {
       })
       .filter(Boolean)
       .join(" vs ")
-    lines.push(
-      "**" +
-        label[r.field] +
-        "** · " +
-        statusText[r.status] +
-        (r.claim ? " · " + safe(r.claim) : "") +
-        "\n" +
-        evidence,
-    )
+    const field = "**" + label[r.field] + "** · " + statusText[r.status]
+    const prior =
+      r.claim && !["matches", "reconfirmed", "other", "hold"].includes(r.status) ? safe(r.claim) : ""
+    const detail =
+      prior && r.status === "changed"
+        ? prior + " → " + evidence
+        : [prior ? "Post: " + prior : "", evidence ? (prior ? "Record: " : "") + evidence : ""]
+            .filter(Boolean)
+            .join(" · ")
+    lines.push(field + (detail ? "\n" + detail : ""))
     if (r.status === "hold") lines.push("Ask the course lead. This field is unresolved.")
     if (r.status === "unconfirmed") lines.push("Ask the publisher to confirm this change.")
   }
@@ -270,10 +284,17 @@ export function handler(
         return {
           content,
           components: [
-            row(...sections.map((s) => button("Section " + s, ["see", s, m.id, "0", uid].join(":"), 1))),
+            row(
+              ...sections.map((s) => button("Section " + s, ["see", s, m.id, "0", uid].join(":"), 1)),
+              ...pinButton(state, who),
+            ),
           ],
         }
       }
+      if (c.writes && who.role === "Student")
+        throw new RuleError(
+          "You cannot publish in this course. Use Check with Canon to review this message.",
+        )
       if (c.writes && noticeError(m, c)) throw new RuleError(noticeError(m, c))
       throw new RuleError(
         c.writes
@@ -282,6 +303,26 @@ export function handler(
       )
     }
     if (owner !== uid || !id) throw new RuleError("Use your own current interaction.")
+    if (i.type === 3 && step === "pin" && action === "current") {
+      if (who.role === "Student") throw new RuleError("Only course staff can prepare a pin.")
+      const state = await store.get()
+      if (!state.log.length || state.issues.length)
+        throw new RuleError("Pin unavailable. Review the course history with the lead.")
+      const pin = summary(state, now())
+      if (pin.includes("\x60\x60\x60") || pin.length > 1780)
+        throw new RuleError("The summary requires staff review. No pin was changed.")
+      const intro =
+        String(state.log.length) === id
+          ? "Current pin text"
+          : "Decisions changed. This is the latest pin text"
+      return {
+        content:
+          intro +
+          " · Review both sections. Copy the block into this channel and pin it manually.\n\x60\x60\x60\n" +
+          pin +
+          "\n\x60\x60\x60",
+      }
+    }
     if (i.type === 3 && step === "see" && (action === "A" || action === "B")) {
       const msg = await remote.message(id)
       if (msg.id !== id) throw new RuleError("Select the original message again.")
@@ -329,6 +370,10 @@ export function handler(
       if (Object.values(values).some((v) => /[\x60@<>\[\]_*|~\\]|https?:\/\//i.test(v)))
         throw new RuleError("Use plain values without mentions, links or formatting.")
       const changes = selections(requested, values)
+      if (who.role === "TA" && (action !== "publish" || changes.some((x) => x.field !== "room")))
+        throw new RuleError(
+          "No permission for this change. A TA may publish room changes only. Reopen Preview update and leave Time and Materials blank.",
+        )
       const p = preview(state, {
         actor: who,
         id: i.id,
@@ -338,7 +383,6 @@ export function handler(
         changes,
         reason: input.reason,
       })
-      await store.draft(p)
       const lines = p.items.map(
         (x) =>
           x.key +
@@ -348,23 +392,31 @@ export function handler(
           safe(display(x.value)) +
           " · v" +
           x.expectedRevision +
-          (x.previous ? " · " + x.previous : "") +
+          (x.previous ? " · " + decisionLabel(state, x.previous) : "") +
           (x.manual ? " · manual" : "") +
           (x.open.length
             ? " · closes " +
               state.cells[x.key].disputes
-                .map((d) => safe(display(d.entry.value)) + " (" + d.record.id + ")")
+                .map(
+                  (d) => safe(display(d.entry.value)) + " (" + decisionLabel(state, d.record.id) + ")",
+                )
                 .join(", ")
             : ""),
       )
+      const content = [
+        "**Review " + action + " · CS101 midterm · UTC+8**",
+        previewText(m.content),
+        ...lines,
+        previewText(p.reason),
+        "Unlisted fields stay unchanged.",
+      ]
+        .filter(Boolean)
+        .join("\n")
+      if (content.length > 1950)
+        throw new RuleError("This preview is too long to verify. Start again with fewer fields.")
+      await store.draft(p)
       return {
-        content: [
-          "**Review " + action + " · CS101 midterm · UTC+8**",
-          safe(m.content),
-          ...lines,
-          safe(p.reason),
-          "Unlisted fields stay unchanged.",
-        ].join("\n"),
+        content,
         components: [row(button("Confirm " + action, ["save", action, i.id, "0", uid].join(":"), 3))],
       }
     }
@@ -387,6 +439,7 @@ export function handler(
           (result.retry ? "Already saved. Current snapshot" : "Saved. Review before copying") +
           " · both sections in this channel. Update the pin manually.\n" +
           pin,
+        components: [row(...pinButton(result.state, who))],
       }
     }
     throw new RuleError("Start a new message command.")

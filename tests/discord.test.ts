@@ -288,6 +288,54 @@ it.each(["15:00", "16:00"])(
     expect(state().log).toHaveLength(3)
   },
 )
+it("Discord · a copyable pin rechecks the viewer and always reads the newest committed snapshot", async () => {
+  const { app, start, state } = scenario()
+  const m = message("410", M1.text + " <@123456789012345678>")
+  const initial = await start(m, teacher, {
+    section: "AB",
+    time: "14:00",
+    room: "Hall A",
+    bring: "one A4 sheet",
+  })
+  expect(initial.content).not.toContain("123456789012345678")
+  const saved = await app.handle(click(button(initial)))
+  const copy = button(saved)
+  const get = click(copy)
+  expect((await app.handle(click(copy, student))).content).toContain("own")
+  expect((await app.handle(click(copy, { ...teacher, roles: [] }))).content).toMatch(/Only course staff/)
+  const pin = (await app.handle(get)).content
+  expect(pin).toMatch(/^Current pin text/)
+  const block = pin.split("\x60\x60\x60")[1].trim()
+  expect(block).toContain("https://discord.com/channels/sandbox/course/410")
+  const checkPin = async (text: string) =>
+    app.handle(command(commands[0], message("450", text, student), student))
+  expect((await checkPin(block)).content).toContain("6 / 6")
+  const change = await start(message("411", M3.text), teacher, { section: "B", time: "16:00" })
+  expect(change.content).toContain("Ref 1")
+  expect(change.content).not.toContain(state().log[0].id)
+  await app.handle(click(button(change)))
+  const updated = (await app.handle(get)).content
+  expect(updated).toMatch(/^Decisions changed.*[\s\S]*16:00.*[\s\S]*Canon snapshot #2/)
+  expect((await checkPin(block)).content).toContain("5 / 6")
+  const staffCheck = await app.handle(command(commands[0], m, teacher))
+  expect(button(staffCheck, 2)).toMatch(/^pin:current:2:/)
+  const studentCheck = await app.handle(command(commands[0], m, student))
+  expect(JSON.stringify(studentCheck.components)).not.toContain("pin:current")
+  expect(studentCheck.content).toContain("14:00 → [16:00]")
+  expect(state().log).toHaveLength(2)
+})
+it("Discord · a TA sees field-specific instructions without creating a partial draft", async () => {
+  const { app, start, drafts, state } = scenario()
+  const m = message("501", M2.text, assistant)
+  const no = await start(m, assistant, { section: "AB", room: "B204", time: "13:00" })
+  expect(no.content).toMatch(/leave Time and Materials blank/)
+  expect(drafts.size).toBe(0)
+  expect((await app.handle(command(commands[1], m, student))).content).toContain("cannot publish")
+  const valid = await start(m, assistant, { section: "AB", room: "B204" })
+  expect(valid.content).toContain("A.room")
+  expect(valid.content).not.toContain("A.time")
+  expect(state().log).toHaveLength(0)
+})
 it("Discord · an unsafe pin, unrelated section or invisible post cannot be saved", async () => {
   const { app, start, posts, state } = scenario()
   const m = message("801", M3.text)
