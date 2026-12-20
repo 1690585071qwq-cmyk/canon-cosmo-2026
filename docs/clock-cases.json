@@ -1,0 +1,238 @@
+{
+  "scope": "Synthetic follow-up cases for Section B after D3. Each row compares the set of possible field changes. An empty object means no alert. These cases guided the fix and do not estimate accuracy on unseen messages.",
+  "baseline": "42723beb663b74641de71dc7f22123cd643f5bcb",
+  "fix": "fe6fe4f6aa31e263b809b948c42ce58109f205e3",
+  "before": {
+    "total": 16,
+    "exact": 10,
+    "expectedWarnings": 8,
+    "correctWarnings": 6,
+    "expectedQuiet": 8,
+    "falseWarnings": 4
+  },
+  "after": {
+    "total": 16,
+    "exact": 16,
+    "expectedWarnings": 8,
+    "correctWarnings": 8,
+    "expectedQuiet": 8,
+    "falseWarnings": 0
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "writer": "Teacher",
+      "text": "Section B: the midterm now starts at 17:25.",
+      "expected": {
+        "time": "17:25"
+      },
+      "before": {
+        "time": "17:25"
+      },
+      "after": {
+        "time": "17:25"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T02",
+      "writer": "Teacher",
+      "text": "B 班期中考试改到 １５：４５ 开考。",
+      "expected": {
+        "time": "15:45"
+      },
+      "before": {
+        "time": "15:45"
+      },
+      "after": {
+        "time": "15:45"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T03",
+      "writer": "TA",
+      "text": "Section B only: the exam has moved to D412.",
+      "expected": {
+        "room": "D412"
+      },
+      "before": {
+        "room": "D412"
+      },
+      "after": {
+        "room": "D412"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T04",
+      "writer": "Teacher",
+      "text": "Section B: doors open at 15:05. The exam starts at 15:45 in C408.",
+      "expected": {
+        "time": "15:45",
+        "room": "C408"
+      },
+      "before": {
+        "time": "15:45",
+        "room": "C408"
+      },
+      "after": {
+        "time": "15:45",
+        "room": "C408"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T05",
+      "writer": "Student",
+      "text": "Section B: the midterm now starts at 17:25.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T06",
+      "writer": "TA",
+      "text": "Section B: the midterm now starts at 17:25.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T07",
+      "writer": "Teacher",
+      "text": "Section A: the midterm now starts at 17:25.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T08",
+      "writer": "Teacher",
+      "text": "Section B: the midterm now starts at 17:25 on January 16, 2027.",
+      "expected": {},
+      "before": {},
+      "after": {},
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T09",
+      "writer": "Teacher",
+      "text": "Section B: the shuttle leaves at 15:10. Exam time unchanged.",
+      "expected": {},
+      "before": {
+        "time": "15:10"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "T10",
+      "writer": "Teacher",
+      "text": "B 班 15:20 开始安检，考试时间不变。",
+      "expected": {},
+      "before": {
+        "time": "15:20"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "T11",
+      "writer": "Teacher",
+      "text": "Section B: seats will be assigned at 15:40. Exam time is unchanged.",
+      "expected": {},
+      "before": {
+        "time": "15:40"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "T12",
+      "writer": "Teacher",
+      "text": "B 班 15:25 发放草稿纸，开考时间不变。",
+      "expected": {},
+      "before": {
+        "time": "15:25"
+      },
+      "after": {},
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "T13",
+      "writer": "Teacher",
+      "text": "Section B: the exam starts at 15:45. It ends at 17:45.",
+      "expected": {
+        "time": "15:45"
+      },
+      "before": {
+        "time": "15:45"
+      },
+      "after": {
+        "time": "15:45"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T14",
+      "writer": "Teacher",
+      "text": "Section B: the exam starts at 15:45 and ends at 17:45.",
+      "expected": {
+        "time": "15:45"
+      },
+      "before": {},
+      "after": {
+        "time": "15:45"
+      },
+      "matchedBefore": false,
+      "matchedAfter": true
+    },
+    {
+      "id": "T15",
+      "writer": "Teacher",
+      "text": "B 班考试 15:45 开始，17:45 结束。",
+      "expected": {
+        "time": "15:45"
+      },
+      "before": {
+        "time": "15:45"
+      },
+      "after": {
+        "time": "15:45"
+      },
+      "matchedBefore": true,
+      "matchedAfter": true
+    },
+    {
+      "id": "T16",
+      "writer": "Teacher",
+      "text": "B 班考试 15:45 开始、17:45 结束。",
+      "expected": {
+        "time": "15:45"
+      },
+      "before": {},
+      "after": {
+        "time": "15:45"
+      },
+      "matchedBefore": false,
+      "matchedAfter": true
+    }
+  ]
+}

@@ -25,7 +25,7 @@ Remove-Item Env:CANON_TEST_PG
 
 On macOS or Linux use `CANON_TEST_PG=yes node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/store.test.ts`. Without opt-in, `npm test` uses PGlite.
 
-[The signed transport exercise](../scripts/transport-smoke.ts) starts its own local production server, creates temporary Ed25519 keys and uses the built route. It authenticates exact request bytes, rejects a modified body, handles PING, opens direct modals, saves four updates and rechecks a forward after 14:00 is restored. It intercepts Discord REST in that child process only and removes its own test records on exit. The [timings](transport.json) do not test the Discord service.
+[The signed transport exercise](../scripts/transport-smoke.ts) starts its own local production server, creates temporary Ed25519 keys and uses the built route. It authenticates exact request bytes, rejects a modified body, handles PING, opens direct modals, saves six updates and rechecks a forward after 14:00 is restored. The last two decisions exercise a notice with a start and end, then a manual start that survives a database read. It intercepts Discord REST in that child process only and removes its own test records on exit. The [timings](transport.json) do not test the Discord service.
 
 ## Install in a private lab
 
@@ -47,6 +47,8 @@ The [message-content exception](https://docs.discord.com/developers/events/gatew
 | **Flag discrepancy** | A teacher or lead must give a reason and a newer independent original with one explicit conflicting field. Only that field is held. |
 | **Resolve discrepancy** | A course lead selects a permitted candidate or the existing value and supplies a reason. The resulting decision must close every dispute in the preview. |
 
+**Choosing an exam start.** In **Preview update**, use the suggested start only if it matches the exam. Leave Time blank to skip it. A notice that gives only an arrival time or says the exam time is unchanged leaves this field empty. If you have independently verified the start, enter `START 15:45` using 24-hour time. Review the **Manual exam start** message and confirm only the intended change. A manual value is labelled separately from its context link. Editing a suggested start on a multi-time notice also requires this explicit form. This does not grant a TA or student time permissions and cannot be used to flag a discrepancy.
+
 **Checking a saved pin.** Select a full two-section Canon summary with **Check with Canon**. It can also be a forwarded snapshot carrying that summary. The app replays this course’s committed prefix, compares the full body including source labels, and then reports changes against the current records. Incomplete and edited summaries that retain the marker get a mismatch response. An unmarked paste is ordinary text. The sender and copy time remain unverified. Only the displayed, currently readable content is compared. A saved summary cannot be used directly as a staff update. The pin must still be edited manually. **Get pin text** rebuilds the shared summary on demand, checks the current staff role and returns a private copy. A disputed field remains on hold.
 
 The [handler](../src/discord/commands.ts) validates the application, guild, channel, interacting member and target. A signed interaction carries the roles of the caller on each action. The selected author's role is looked up separately for possible unconfirmed changes. A [forwarded snapshot](https://docs.discord.com/developers/resources/message#message-snapshot-object) is never assumed to name its original author.
@@ -55,7 +57,7 @@ The [HTTP route](../src/discord/http.ts) verifies the signed timestamp and raw b
 
 ## Live checklist
 
-**Tested in a private server on 20 December 2026 (UTC+8).** One tester used the ordinary Discord client, switched roles and posted synthetic notices. The bot ran locally with no Gateway intents and the Interactions Endpoint URL unset. The web demo runs independently. The [receipts and scope](evidence.md#a-real-discord-run) identify which conditions actually ran.
+**Tested in a private server on 20 December 2026 (UTC+8).** This run predates the new time checks. The manual `START` path has been tested locally with simulated Discord REST. One tester used the ordinary Discord client, switched roles and posted synthetic notices. The bot ran locally with no Gateway intents and the Interactions Endpoint URL unset. The web demo runs independently. The [receipts and scope](evidence.md#a-real-discord-run) identify which conditions actually ran.
 
 | Step | Observed | What still needs a separate check |
 |---|---|---|

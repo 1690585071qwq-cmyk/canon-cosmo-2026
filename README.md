@@ -21,6 +21,10 @@ The [public demo](https://canon-cosmo-2026.vercel.app/) is a synthetic CS101 mid
 
 ![Opening a field reveals its original wording, role and confirmation time](docs/media/evidence.png)
 
+### Try a notice with two times
+
+In **Teacher tools**, paste `Section B: the exam starts at 15:45 and ends at 17:45.` Only **15:45** should appear as the start. Replace it with `B 班 15:20 开始安检，考试时间不变。` The time box stays empty. A teacher who checks the start independently can still enter it and confirm a manual decision. [Compare the 16 follow-up cases](docs/evidence.md#which-time-starts-the-exam).
+
 ## Why keep the pin?
 
 An accurate pin gives students a good answer. Canon adds a way to audit a repost **where the disagreement appears**. A teacher can review just the changed fields, then copy a summary for the pin. A person still needs to review and paste that snapshot. We have not measured whether the added step is worth it yet.
@@ -55,7 +59,7 @@ npm run start -- -p 3188 -H 127.0.0.1
 
 Open [localhost:3188](http://127.0.0.1:3188). For development use `npm run dev`. With a production build, `npm run test:e2e` reuses a local server on port 3188 or starts one. If the configured Edge installation is absent, run `npx playwright install chromium` first.
 
-**Reproduced** on 20 December 2026 (UTC+8) from a fresh public clone without an environment file. 113 Vitest cases passed. All 31 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
+**Reproduced** on 20 December 2026 (UTC+8) from a fresh public clone without an environment file. 141 Vitest cases passed. All 35 browser cases passed on the fresh clone and public deployment. Three storage cases were also rerun on native PostgreSQL. See the [versioned report](docs/evidence.md), [per-test output](docs/suite.json), [local transport timings](docs/transport.json) and [failure log](docs/failures.md).
 
 ### Take an offline copy
 
@@ -74,7 +78,7 @@ Run `npm run test:offline` to exercise the [disconnected browser check](scripts/
 | Who can publish or resolve? | [Previews and commit-time checks](src/core/write.ts), [Discord roles](src/discord/config.ts) |
 | What if updates arrive out of order? | [Replay](src/core/replay.ts), [independent expected results](tests/fixtures/expected.ts) and [all 24 + 6 arrival orders](tests/core.test.ts) |
 | What if a teacher edits a message during review? | [Discord re-read](src/discord/commands.ts), [transactional ledger](src/store/postgres.ts) and [race tests](tests/store.test.ts) |
-| What if parsing fails? | [Conservative English and Chinese extraction](src/extract/index.ts) and [manual field editor](src/web/Editor.tsx) |
+| What if parsing fails? | [English and Chinese extraction](src/extract/index.ts), [exam start selection](src/extract/clock.ts) and [manual field editor](src/web/Editor.tsx) |
 
 Each course event has six revision streams, one per section and field. A correction names the prior decision it replaces. A discrepancy names the decision it challenges and leaves its value unresolved. A ruling names every open discrepancy it closes. A stale preview cannot overwrite a newer revision. The trigrams in two announcement templates can overlap by **37/43** even while their times differ. Text similarity never grants authority.
 
@@ -82,7 +86,7 @@ Each course event has six revision streams, one per section and field. A correct
 
 [Private lab instructions](docs/discord.md) cover the signed Next.js endpoint, local gateway and PostgreSQL. The [example environment](.env.example) lists `DISCORD_APPLICATION_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_CHANNEL_ID`, `DISCORD_TEACHER_ROLE`, `DISCORD_LEAD_ROLE`, `DISCORD_TA_ROLE`, `DATABASE_URL` and `CANON_WRITES`. Writes default to off. Keep these settings server-side.
 
-The connector only handles active interactions in the configured course channel. Approved decisions retain staff identity, an original version, short text and reasons. Check the [data and removal policy](docs/discord.md#data-and-removal) before use. In the private Gateway run, Discord acknowledged all 51 interactions within three seconds. Eight opened forms. For all 43 deferred replies the app checked the private flag twice and verified the returned content. The [timing report](docs/evidence.md#timing-and-visibility) excludes client rendering. Visibility to another person remains untested. No staff workload or student benefit has been measured.
+The connector only handles active interactions in the configured course channel. Approved decisions retain staff identity, an original version, short text and reasons. Check the [data and removal policy](docs/discord.md#data-and-removal) before use. In the private Gateway run before the exam-start fix, Discord acknowledged all 51 interactions within three seconds. Eight opened forms. For all 43 deferred replies the app checked the private flag twice and verified the returned content. The [timing report](docs/evidence.md#timing-and-visibility) excludes client rendering. Visibility to another person remains untested. No staff workload or student benefit has been measured.
 
 ## Authorship and credits
 

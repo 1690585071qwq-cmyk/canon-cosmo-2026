@@ -2,7 +2,7 @@
 
 [Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Discord test](https://canon-cosmo-2026.vercel.app/lab) · [Run 66 checks](https://canon-cosmo-2026.vercel.app/proof) · [Related projects](related.md) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
 
-**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
+**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/fe6fe4f6aa31e263b809b948c42ce58109f205e3)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
 
 ## A short independent check
 
@@ -18,7 +18,7 @@ Open **Compare sections** and then **Check a saved pin**. The historical pin jus
 
 Open [Test the evidence](https://canon-cosmo-2026.vercel.app/proof) and press **Deliver D3**. Before it arrives, B’s time is withheld because the later D6 depends on D3. After it arrives, B’s current time is 14:00 from D6. Select any of the 30 delivery orders, then inspect **Notice checks**. **Run again** recomputes both groups locally. The JSON download includes the actual and expected results. These checks overlap with the automated suite. Do not add the totals together.
 
-| Designed regression set | [Before](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) | [After](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816) |
+| Designed regression set | [Before](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) | [After](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/fe6fe4f6aa31e263b809b948c42ce58109f205e3) |
 |---|---:|---:|
 | Correct field and value warnings on 12 qualifying posts | 12/12 | 12/12 |
 | False warnings on 24 controls | 11/24 | 0/24 |
@@ -26,7 +26,27 @@ Open [Test the evidence](https://canon-cosmo-2026.vercel.app/proof) and press **
 
 [Inputs](../tests/fixtures/notices.ts) were fixed before the fix and used to develop it. [Per-case results](notices.json) include the expected, pre-fix and current warning fields. A control may still display a caution about an incompatible date. Here a false warning means a field was classified as a possible newer change. None of these tests measures accuracy on unseen messages. [Reproduction and limitations](failures.md).
 
-Additional checks beyond the fixed 36 cases found that an arrival time could be mistaken for the exam start. The [logistics regressions](../tests/logistics.test.ts) cover short dates, entry and closing times, and full-width digits. **Doors open at 15:30** alone cannot change the exam start. The [browser test](../tests/browser/checks.spec.ts) also checks the original Chinese quote after confirmation. These six test groups are in the 95-test suite. They do not change the fixed comparison above.
+Additional checks beyond the fixed 36 cases found that an arrival time could be mistaken for the exam start. The [logistics regressions](../tests/logistics.test.ts) cover short dates, entry and closing times, and full-width digits. **Doors open at 15:30** alone cannot change the exam start. The [browser test](../tests/browser/checks.spec.ts) also checks the original Chinese quote after confirmation. The [current test list](suite.json) includes those six groups. The fixed comparison above still uses exactly the same 36 cases.
+
+## Which time starts the exam?
+
+Paste each line separately in **Teacher tools**. Use the example course with B at 16:00.
+
+| Synthetic notice | Expected in the editor |
+|---|---|
+| B 班 15:20 开始安检，考试时间不变。教室改到 C408。 | Time stays blank and unchecked. The room alone changes to C408. |
+| Section B: the exam starts at 15:45 and ends at 17:45. | Preview offers 15:45. Opening the saved time highlights only the start. |
+| Section B: doors open at 15:20. | No suggested start. If the teacher verifies 15:35 separately, enter it, tick the verification box, preview and confirm. The history labels the time as manual. |
+
+The [second regression set](../tests/fixtures/clock-cases.ts) was designed after the first fix. Each case begins from D3. The check compares all proposed changes in Section B with the expected fields **and** values. A read cannot publish a correction.
+
+| Follow-up cases | [Previous build](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/42723beb663b74641de71dc7f22123cd643f5bcb) | [New build](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/fe6fe4f6aa31e263b809b948c42ce58109f205e3) |
+|---|---:|---:|
+| Correct alerts on qualifying notices | 6/8 | 8/8 |
+| False alerts on controls | 4/8 | 0/8 |
+| Exact matches | 10/16 | 16/16 |
+
+[Inspect every result](clock-cases.json) · [Run the logic tests](../tests/clock.test.ts) · [Run the browser checks](../tests/browser/clock.spec.ts). These examples informed development. Another 41 wordings exercise context in one grouped test. Neither set measures performance on unfamiliar announcements or student outcomes. The [interactive page](https://canon-cosmo-2026.vercel.app/proof) retains its original 36 examples and 30 order checks.
 
 ## Acceptance record
 
@@ -50,31 +70,34 @@ For both T8 groups, the six final fields also matched status, revision, decision
 
 ## Reproduction
 
-The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Edge 159.0.4402.55. [Per-test results](suite.json) retain names and statuses only. The [failure log](failures.md) links the earlier regressions.
+The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Edge 159.0.4402.72. [Per-test results](suite.json) retain names and statuses only. The [failure log](failures.md) links the earlier regressions.
 
 | Command after `npm ci` | Result |
 |---|---|
 | `npm run typecheck` and `npm run build` | Passed |
-| `npm test` | [113/113](suite.json) across 16 files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
-| `npm run test:e2e` | [31/31](browser.json) on the local production build, a fresh public clone and the live deployment. Includes 320–1440 px layouts, keyboard focus, two tabs, no-network checks during edits, axe scans, both study clocks, private export review, the guided round, both video players, the Discord receipt download, both comparison panels and a rerun of all 66 browser checks. |
+| `npm test` | [141/141](suite.json) across 17 files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
+| `npm run test:e2e` | [35/35](browser.json) on a clean local build, a fresh public clone and the live deployment. Covers both automatic and manual exam starts. Includes 320–1440 px layouts, keyboard focus, two tabs, no-network checks during edits, axe scans, both study clocks, private export review, the guided round, both video players, the Discord receipt download, both comparison panels and a rerun of all 66 browser checks. |
 | `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All seven views, the practice copy, both videos, the 2:22 chapter and all 32 English captions worked without HTTP requests. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
-| `npm run test:transport` | 21 local interactions plus signature rejection and PING. Four decisions persisted in PostgreSQL. Private deferrals, restoration and three saved-pin checks passed. [Full local timings](transport.json) |
+| `npm run test:transport` | 29 local interactions plus signature rejection and PING. Six decisions persisted in PostgreSQL. Private deferrals, restoration, three saved-pin checks, a dual-time notice and rereading a manual start passed. [Full local timings](transport.json) |
 
-The anonymous [browser report](browser.json) and independent clone used [e6110c8](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816). The clean clone had no environment file. It passed installation, type checking, tests, a production build and both offline checks. The deployment was a direct upload. All 64 source file digests matched the public revision. All seven pages opened anonymously. Both MP4s returned the requested byte range, and all 12 media files matched Git. The public Discord endpoint returned 503 with the expected disabled message.
+The anonymous [browser report](browser.json) and independent clone used [fe6fe4f](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/fe6fe4f6aa31e263b809b948c42ce58109f205e3). Only the example configuration was present in the clean clone. It passed installation, type checking, tests, a production build and both offline checks. The deployment was a direct upload. All 65 source file digests matched the public revision. All seven pages opened anonymously. Both MP4s returned the requested byte range, and all 12 media files matched Git. The public Discord endpoint returned 503 with the expected disabled message.
 
 The HTTP test starts a fresh production Next.js server on loopback. The home page is reachable before the first interaction. A fresh signing key and [simulated Discord REST](../tests/fixtures/discord-loopback.cjs) keep it isolated. Times below run from local POST initiation to initial response and to interception of the final edit. These are single-run observations, with no remote network or cloud cold start.
 
 | Interaction | Initial response | Final edit |
 |---|---:|---:|
-| First on this local server | 75 ms | 123 ms |
-| Three warm checks | 5 / 4 / 4 ms | 7 / 6 / 7 ms |
-| Membership lookup delayed 3.2 s | 3 ms | 3,211 ms |
-| Pin before return, after return, edited copy | 4 / 4 / 4 ms | 8 / 5 / 6 ms |
+| First on this local server | 65 ms | 214 ms |
+| Three warm checks | 4 / 3 / 3 ms | 6 / 6 / 5 ms |
+| Membership lookup delayed 3.2 s | 4 ms | 3,216 ms |
+| Pin before return, after return, edited copy | 3 / 3 / 3 ms | 5 / 5 / 5 ms |
+| Read a saved manual start | 3 ms | 5 ms |
 
 ## A real Discord run
 
 [Step through eight screenshots](https://canon-cosmo-2026.vercel.app/lab) · [Redacted receipts](../src/demo/lab-results.json) · [Setup and repeat instructions](discord.md#live-checklist)
+
+**This earlier run predates the exam-start fix.** The new Discord inputs were exercised against simulated REST and local PostgreSQL only.
 
 A single tester changed roles in an isolated Discord server with synthetic posts and a real PostgreSQL ledger. The app used a local Gateway. The public sandbox has its own state and no course credentials. The screenshots and silent clip are crops of that test. The menu language follows the Discord client. Only the example notices and app replies are in English.
 

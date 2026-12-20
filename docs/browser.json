@@ -1,8 +1,8 @@
 {
-  "revision": "e6110c8e09836182093fa112a95eb2642b0fb816",
+  "revision": "fe6fe4f6aa31e263b809b948c42ce58109f205e3",
   "url": "https://canon-cosmo-2026.vercel.app",
-  "at": "2026-12-20T08:13:59.250Z",
-  "passed": 31,
+  "at": "2026-12-20T14:05:13.238Z",
+  "passed": 35,
   "failed": 0,
   "skipped": 0,
   "flaky": 0,
@@ -11,187 +11,211 @@
       "spec": "challenge.spec.ts",
       "case": "guided round · the wrong pin or an unopened citation cannot finish a separate copy",
       "passed": true,
-      "durationMs": 3648
+      "durationMs": 3894
     },
     {
       "spec": "challenge.spec.ts",
       "case": "guided round · phone width, alternate edits, restart and return to a separate conflict",
       "passed": true,
-      "durationMs": 2642
+      "durationMs": 3217
     },
     {
       "spec": "checks.spec.ts",
       "case": "teaching draft follows a custom time and never quotes an abandoned example",
       "passed": true,
-      "durationMs": 3178
+      "durationMs": 3285
     },
     {
       "spec": "checks.spec.ts",
       "case": "an arrival notice updates the room only and a separate exam start keeps the original digits",
       "passed": true,
-      "durationMs": 2132
+      "durationMs": 2080
     },
     {
       "spec": "checks.spec.ts",
       "case": "a full notice only previews changed fields, preserving the room’s TA source",
       "passed": true,
-      "durationMs": 1791
+      "durationMs": 1783
     },
     {
       "spec": "checks.spec.ts",
       "case": "the wrong date cannot become a confirmed change by selecting the midterm",
       "passed": true,
-      "durationMs": 1975
+      "durationMs": 1900
+    },
+    {
+      "spec": "clock.spec.ts",
+      "case": "an unchanged exam time never preselects security check-in but the room can still change",
+      "passed": true,
+      "durationMs": 1850
+    },
+    {
+      "spec": "clock.spec.ts",
+      "case": "English and Chinese start and end times in one sentence use only the start",
+      "passed": true,
+      "durationMs": 2061
+    },
+    {
+      "spec": "clock.spec.ts",
+      "case": "mobile · a separately verified start survives preview and is labelled on the decision",
+      "passed": true,
+      "durationMs": 2329
+    },
+    {
+      "spec": "clock.spec.ts",
+      "case": "switching roles or replacing the post clears a manual verification",
+      "passed": true,
+      "durationMs": 2635
     },
     {
       "spec": "lab.spec.ts",
       "case": "Discord test · eight redacted steps, role labels and a complete receipt download",
       "passed": true,
-      "durationMs": 6206
+      "durationMs": 5906
     },
     {
       "spec": "lab.spec.ts",
       "case": "Discord test · the silent section switch plays and supports seeking after the ruling",
       "passed": true,
-      "durationMs": 1709
+      "durationMs": 2380
     },
     {
       "spec": "lab.spec.ts",
       "case": "Discord test · narrow screens, switch by keyboard, no missing images or inaccessible controls",
       "passed": true,
-      "durationMs": 2577
+      "durationMs": 7972
     },
     {
       "spec": "pin.spec.ts",
       "case": "a pin saved before the split changes from one wrong time to one outdated reference",
       "passed": true,
-      "durationMs": 2006
+      "durationMs": 2679
     },
     {
       "spec": "pin.spec.ts",
       "case": "saved pin reviews fit compact screens and keep a held field unresolved",
       "passed": true,
-      "durationMs": 2509
+      "durationMs": 6798
     },
     {
       "spec": "proof.spec.ts",
       "case": "replay withholds a missing update, recovers the source and exports the results of a fresh run",
       "passed": true,
-      "durationMs": 2317
+      "durationMs": 7558
     },
     {
       "spec": "proof.spec.ts",
       "case": "the notice controls expose expectations and actual results at phone and desktop widths",
       "passed": true,
-      "durationMs": 2705
+      "durationMs": 3563
     },
     {
       "spec": "review.spec.ts",
       "case": "facilitator review · local-only aggregate, privacy, denominators and invalid files",
       "passed": true,
-      "durationMs": 2700
+      "durationMs": 3078
     },
     {
       "spec": "review.spec.ts",
       "case": "scope guard, ambiguous exam and simultaneous room changes stay recoverable",
       "passed": true,
-      "durationMs": 1867
+      "durationMs": 1998
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T2–T4 · switch, open exact evidence by keyboard, rumor and restore",
       "passed": true,
-      "durationMs": 1850
+      "durationMs": 2418
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "judge challenge · arbitrary edit, re-forward, restore, reset, no network and isolated tabs",
       "passed": true,
-      "durationMs": 2216
+      "durationMs": 2934
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T5 · TA must deselect time before publishing a room",
       "passed": true,
-      "durationMs": 1814
+      "durationMs": 1853
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T6 · normal interface resolves to 15:00 in a disposable branch",
       "passed": true,
-      "durationMs": 1928
+      "durationMs": 2239
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T6 · normal interface resolves to 16:00 in a disposable branch",
       "passed": true,
-      "durationMs": 2056
+      "durationMs": 2261
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T7 + T10 · stale preview and failed save offer no updated pin, retry is safe",
       "passed": true,
-      "durationMs": 2032
+      "durationMs": 2484
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "T9 · old copy, selected new post, confirm and exit",
       "passed": true,
-      "durationMs": 2038
+      "durationMs": 3227
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "manual fallback · Mandarin, keyboard and narrow viewport",
       "passed": true,
-      "durationMs": 1958
+      "durationMs": 2076
     },
     {
       "spec": "sandbox.spec.ts",
       "case": "accessible main and source panel",
       "passed": true,
-      "durationMs": 2835
+      "durationMs": 2731
     },
     {
       "spec": "study.spec.ts",
       "case": "study · equal chat, locked plan, independent verification, export and no practice results",
       "passed": true,
-      "durationMs": 2454
+      "durationMs": 2462
     },
     {
       "spec": "study.spec.ts",
       "case": "study · both timers expire and move forward",
       "passed": true,
-      "durationMs": 1657
+      "durationMs": 1953
     },
     {
       "spec": "study.spec.ts",
       "case": "maintenance · six independent steps, deliberate rework and restored citations",
       "passed": true,
-      "durationMs": 2545
+      "durationMs": 3098
     },
     {
       "spec": "trail.spec.ts",
       "case": "one repost, two paths · arbitrary time, earlier evidence and restore while the pin stays accurate",
       "passed": true,
-      "durationMs": 2402
+      "durationMs": 3053
     },
     {
       "spec": "trail.spec.ts",
       "case": "time on hold withholds the answer in switch, comparison and shared pin",
       "passed": true,
-      "durationMs": 1754
+      "durationMs": 2418
     },
     {
       "spec": "trail.spec.ts",
       "case": "the comparison remains keyboard accessible and fits phone widths including its modal",
       "passed": true,
-      "durationMs": 2782
+      "durationMs": 2471
     },
     {
       "spec": "video.spec.ts",
       "case": "anonymous video and chapter controls are playable, end card leads into the challenge",
       "passed": true,
-      "durationMs": 4130
+      "durationMs": 4166
     }
   ]
 }

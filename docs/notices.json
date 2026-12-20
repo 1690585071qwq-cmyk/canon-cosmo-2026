@@ -2,7 +2,7 @@
   "scope": "Designed regression cases. Every row starts after D3 for Section B. Empty object means no possible-change alert. Not a measure of student performance.",
   "baseline": "35e730a9d0186500dec29f337f7a95783fcef65a",
   "fix": "91372096062c97f89126c28ae98adb15321f91eb",
-  "retested": "e6110c8e09836182093fa112a95eb2642b0fb816",
+  "retested": "fe6fe4f6aa31e263b809b948c42ce58109f205e3",
   "before": {
     "total": 36,
     "exact": 25,

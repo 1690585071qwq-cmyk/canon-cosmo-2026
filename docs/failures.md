@@ -14,7 +14,15 @@ The [context checks](../src/extract/context.ts) now consider the exam date, time
 
 A follow-up test used “Section B now meets in C309. Doors open at 15:30.” The old reader treated both the room and clock as corrections. In “B 班 1/16 15:30 考试。” the wrong exam date was missed. Four of five new test groups failed at [5f89034](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/5f890349207a5dc2064d2a18b9536d561f8cae04). A further test showed that full-width digits could make an afternoon time look like a morning start.
 
-[47ffe84](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/47ffe845627351d365ee916899bbb495b7a22830) excludes logistics clocks, checks short dates in both orders, and withholds ambiguous 12-hour times. It keeps the original text offsets for quotes. Rerun `npx vitest run tests/logistics.test.ts` for [all six groups](../tests/logistics.test.ts) and `npx playwright test checks` for [the browser path](../tests/browser/checks.spec.ts). A start and a door time in one unclear clause can both be withheld. Give staff a separate, explicit exam-start sentence.
+[47ffe84](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/47ffe845627351d365ee916899bbb495b7a22830) excludes logistics clocks, checks short dates in both orders, and withholds ambiguous 12-hour times. It keeps the original text offsets for quotes. Rerun `npx vitest run tests/logistics.test.ts` for [all six groups](../tests/logistics.test.ts) and `npx playwright test checks` for [the browser path](../tests/browser/checks.spec.ts). A start and a door time in one unclear clause could still be withheld together.
+
+## A security check looked like an exam start
+
+In [the previous build](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/42723beb663b74641de71dc7f22123cd643f5bcb), “B 班 15:20 开始安检，考试时间不变。” suggested a move from 16:00 to 15:20. Conversely, “Section B: the exam starts at 15:45 and ends at 17:45.” lost the start because the same clause mentioned the end. The original guard also rejected a teacher's manual 15:45 after withholding both clocks.
+
+[The fix](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/fe6fe4f6aa31e263b809b948c42ce58109f205e3) evaluates each clock against nearby words. An explicit statement that the exam time is unchanged suppresses the suggestion. Unlabelled ranges and conflicting starts stay open for review. A teacher or course lead can verify a time independently and publish it with a manual label. The quote stays intact and the separate decision does not acquire a fabricated text highlight. The software cannot independently check what the teacher verified.
+
+Run `npx vitest run tests/clock.test.ts tests/discord.test.ts` and, after building, `npx playwright test clock.spec.ts`. [Before and after](clock-cases.json) records four false alerts and two missed starts on the earlier code. All 16 now match the expected fields and values. Unseen wording can still defeat this rule-based parser.
 
 ## A manual edit could still show the draft’s old time
 
@@ -24,7 +32,7 @@ In Teacher tools, overwrite the sample time with 18:35 and open the preview. The
 
 **Reproduce** with `🎓 Section B at １５:０５. Room B204`. In [c17875e](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/c17875e9d99616082d125e107c20596c33728919), the room expression consumed the word “Room” before the more specific alphanumeric identifier. The displayed excerpt was `Room B204`. That extra word also made the extracted value different from `B204`.
 
-**Fix** in [166ac8c](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/166ac8c45b7772f6ea2e9397039eb74b3d6d52e9). Give the more specific pattern priority, find the captured token inside the original match and slice by its original UTF-16 positions. Numeric room names like `Room 305` retain their descriptor. Full-width digits in the time here still require manual input.
+**Fix** in [166ac8c](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/166ac8c45b7772f6ea2e9397039eb74b3d6d52e9). Give the more specific pattern priority, find the captured token inside the original match and slice by its original UTF-16 positions. Numeric room names like `Room 305` retain their descriptor. The later clock reader also handles full-width digits and keeps their original positions.
 
 **Regression** in [the core suite](../tests/core.test.ts) checks `text.slice(start, end) === "B204"`, including with the emoji prefix. Repeated or inconsistent times produce no time highlight. Run `npx vitest run tests/core.test.ts -t "exact spans"`. Passed.
 

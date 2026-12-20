@@ -1,8 +1,8 @@
 {
-  "revision": "e6110c8e09836182093fa112a95eb2642b0fb816",
-  "at": "2026-12-20T08:11:55.634000+00:00",
-  "passed": 113,
-  "total": 113,
+  "revision": "fe6fe4f6aa31e263b809b948c42ce58109f205e3",
+  "at": "2026-12-20T14:05:07.374000+00:00",
+  "passed": 141,
+  "total": 141,
   "tests": {
     "boundaries.test.ts": [
       {
@@ -27,6 +27,108 @@
       },
       {
         "name": "bad references and colliding IDs quarantine only affected evidence, including after rebuilding",
+        "status": "passed"
+      }
+    ],
+    "clock.test.ts": [
+      {
+        "name": "T01 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T02 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T03 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T04 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T05 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T06 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T07 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T08 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T09 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T10 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T11 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T12 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T13 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T14 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T15 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "T16 · field alerts after D3",
+        "status": "passed"
+      },
+      {
+        "name": "keeps a room change when the exam start stays the same",
+        "status": "passed"
+      },
+      {
+        "name": "never guesses an exam start from logistics or a clock with an unrelated subject",
+        "status": "passed"
+      },
+      {
+        "name": "binds a start to its own clock across order, language, spacing and adjacent activities",
+        "status": "passed"
+      },
+      {
+        "name": "does not silently choose between two starts, a possible alternative or an ambiguous range",
+        "status": "passed"
+      },
+      {
+        "name": "a separately verified start can be reviewed as manual, committed and replayed without a false quote",
+        "status": "passed"
+      },
+      {
+        "name": "separate verification does not relax authority, source, section, date or time constraints",
+        "status": "passed"
+      },
+      {
+        "name": "keeps separately labelled starts and leaves non-exam clocks or conflicting times unselected",
+        "status": "passed"
+      },
+      {
+        "name": "does not assume two unlabelled times are a new exam start in a range or a list",
+        "status": "passed"
+      },
+      {
+        "name": "distinguishes a schedule label from an activity with an exam as its object",
         "status": "passed"
       }
     ],
@@ -311,6 +413,18 @@
       },
       {
         "name": "Discord · an unsafe pin, unrelated section or invisible post cannot be saved",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · multi-clock notice fills only the explicit start and keeps its source",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · a teacher can submit a separately checked time without approving an incidental clock",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · manual decisions cannot create a dispute, change an unauthorized slot or reuse an edited source",
         "status": "passed"
       }
     ],
