@@ -1,8 +1,8 @@
 # Private Discord lab
 
-[Public sandbox](https://canon-cosmo-2026.vercel.app/) · [Automated evidence](evidence.md) · [Interaction endpoint](../src/app/api/discord/route.ts) · [Gateway](../scripts/gateway.ts)
+[Open the Discord walkthrough](https://canon-cosmo-2026.vercel.app/lab) · [Public sandbox](https://canon-cosmo-2026.vercel.app/) · [Automated evidence](evidence.md) · [Interaction endpoint](../src/app/api/discord/route.ts) · [Gateway](../scripts/gateway.ts)
 
-The public demo works without Discord. The connector is a **test implementation for one approved text channel shared by A and B**. It has passed local protocol and database checks. Live Discord acceptance is still open. Use synthetic announcements only. Keep `CANON_WRITES=off` until checking the installation and privileges.
+The public demo works without Discord. The connector is a **test implementation for one approved text channel shared by A and B**. It has passed local signed-request and database checks. A real Gateway session in a private lab exercised both reads and authorized synthetic writes. A second person has yet to check visibility. Use synthetic announcements only. Keep `CANON_WRITES=off` until checking the installation and privileges.
 
 ## Local verification
 
@@ -47,7 +47,7 @@ The [message-content exception](https://docs.discord.com/developers/events/gatew
 | **Flag discrepancy** | A teacher or lead must give a reason and a newer independent original with one explicit conflicting field. Only that field is held. |
 | **Resolve discrepancy** | A course lead selects a permitted candidate or the existing value and supplies a reason. The resulting decision must close every dispute in the preview. |
 
-**Checking a saved pin.** Select a full two-section Canon summary with **Check with Canon**. It can also be a forwarded snapshot carrying that summary. The app replays this course’s committed prefix, compares the full body including source labels, and then reports changes against the current records. Incomplete and edited summaries that retain the marker get a mismatch response. An unmarked paste is ordinary text. The sender and copy time remain unverified. Only the displayed, currently readable content is compared. A saved summary cannot be used directly as a staff update. The pin must still be edited manually.
+**Checking a saved pin.** Select a full two-section Canon summary with **Check with Canon**. It can also be a forwarded snapshot carrying that summary. The app replays this course’s committed prefix, compares the full body including source labels, and then reports changes against the current records. Incomplete and edited summaries that retain the marker get a mismatch response. An unmarked paste is ordinary text. The sender and copy time remain unverified. Only the displayed, currently readable content is compared. A saved summary cannot be used directly as a staff update. The pin must still be edited manually. **Get pin text** rebuilds the shared summary on demand, checks the current staff role and returns a private copy. A disputed field remains on hold.
 
 The [handler](../src/discord/commands.ts) validates the application, guild, channel, interacting member and target. A signed interaction carries the roles of the caller on each action. The selected author's role is looked up separately for possible unconfirmed changes. A [forwarded snapshot](https://docs.discord.com/developers/resources/message#message-snapshot-object) is never assumed to name its original author.
 
@@ -55,13 +55,26 @@ The [HTTP route](../src/discord/http.ts) verifies the signed timestamp and raw b
 
 ## Live checklist
 
-**Unexecuted.** These are gates for a dedicated lab and a future pilot. The scripted results above cannot close them.
+**Tested in a private server on 20 December 2026 (UTC+8).** One tester used the ordinary Discord client, switched roles and posted synthetic notices. The bot ran locally with no Gateway intents and the Interactions Endpoint URL unset. The web demo runs independently. The [receipts and scope](evidence.md#a-real-discord-run) identify which conditions actually ran.
 
-- With writes off, run Apps → Check with Canon as a student and as staff. Confirm the course and both sections are clear. Verify that the first and final replies are invisible to a separate, consenting test observer.
-- Measure the first, repeated and artificially delayed request in the actual hosting environment. Independently record initial acknowledgement and final result. Recheck after an idle period. No public fallback.
-- Only for authorized synthetic testing, set `CANON_WRITES=on` and restart the chosen transport. Start with [M1–M3](../src/demo/scenario.ts). Check a forward and a rumor as a student. Have the teacher restore 14:00 for B. Recheck as a student and verify that A and B cite different originals. The TA must fail on time.
-- Test a newer unrecorded notice, a conflict and both rulings in separate clean test events. Revoke a role, edit a source, race two previews and simulate a failed database save. No stale decision, leak, misleading summary or confirmed time on hold is acceptable.
-- Review accessible links in the target channel before manually editing any pin. Record only approved, redacted evidence. Return writes to off when done. A browser demonstration or single-account check cannot establish cross-account privacy.
+| Step | Observed | What still needs a separate check |
+|---|---|---|
+| Read with writes off | Right-click a message → Apps → Check with Canon. The real forward after the ruling showed different time sources for A and B. The time and room links were opened in the channel. | Independent observer in the same channel. |
+| Timing | First request 680 ms initial and 1,765 ms complete. Repeat 825 and 1,995 ms. A delayed request after 340 s idle was acknowledged at 940 ms and completed at 5,402 ms. | Other networks, client rendering and a hosted HTTP cold start. |
+| Publish in the lab | Owner with no staff role denied. Teacher original, TA room change and B time revision saved. TA time rejected. Duplicate and stale confirmations did not add a decision. | Real course staffing and adoption. |
+| Restore and dispute | Teacher restored B to 14:00. A different proposed time, 15:00, put only B’s time on hold. A lead kept 14:00. Removing a role blocked a previously available staff button. | Accepting the alternative and the exact 16:00 versus 15:00 example have automated coverage. |
+| Edit the pin | Staff used **Get pin text**, reviewed both sections, then edited the pin manually. A recheck after restart matched all six answers and references. | A copied summary alone cannot authenticate the sender or time of copying. |
+
+### Repeat in a dedicated lab
+
+1. Run a normal read with writes disabled. With the approved test account select a synthetic post in the configured channel. Confirm the two sections, private indicator and clickable sources. Record consent before adding an independent observer.
+2. For diagnostics only, start `npm run bot -- --check-channel` in **Canon Lab**. After delivery the app compares a readable target with an attempted ordinary-channel read of the ephemeral message. Unknown message counts only when the control succeeds. An inaccessible target or unrelated error is inconclusive.
+3. With writes off, use `npm run bot -- --slow-check` for a 3,500 ms delay after acknowledgement. A real test includes an idle interval. Stop that process before testing writes. Run one Gateway instance at a time.
+4. In the approved synthetic lab, enable `CANON_WRITES=on` privately and restart. Use [M1–M3](../src/demo/scenario.ts), explicitly mentioning the test app in the staff originals if needed. Preview at the original and confirm the fields as the appropriate role. Try the rejected TA time and two previews before confirming either. With no course role, check the native forward. Restore only B as the teacher and compare the two time links.
+5. Flag a newer independent notice with a reason. Inspect both candidate sources and verify that the room still has a usable answer. Resolve as lead. Review the new summary and edit the same pin by hand. Switch back to the student view, choose the earlier pin or the edited post and check both values and references. Remove temporary course roles and return writes to off.
+6. The [Gateway](../scripts/gateway.ts) writes one timing row per handled request. Direct stdout to a private log per session, keep stderr separate and audit errors before reporting completeness. For example, `node --import tsx scripts/lab-report.ts .local/session.log` prints a [restricted export](../scripts/lab-report.ts) that rejects unknown fields and gaps. Verify the result manually before sharing. The [delivery tests](../tests/delivery.test.ts) include conflicting privacy signals and lost edits.
+
+Before any actual class pilot, independently confirm privacy at acknowledgement and final delivery. Recheck deleted and edited sources, simulate failed storage and review retention with the course owner. The synthetic lab grants no permission to test on real students.
 
 ## Data and removal
 

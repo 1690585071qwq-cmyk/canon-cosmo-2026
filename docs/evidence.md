@@ -1,10 +1,12 @@
 # What can a judge verify?
 
-[Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Run 66 checks](https://canon-cosmo-2026.vercel.app/proof) · [Related projects](related.md) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
+[Try Canon](https://canon-cosmo-2026.vercel.app/) · [2:40 walkthrough](https://canon-cosmo-2026.vercel.app/demo) · [Discord test](https://canon-cosmo-2026.vercel.app/lab) · [Run 66 checks](https://canon-cosmo-2026.vercel.app/proof) · [Related projects](related.md) · [Independent answer key](../tests/fixtures/expected.ts) · [Study protocol](protocol.md) · [Failures and fixes](failures.md)
 
-**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/47ffe845627351d365ee916899bbb495b7a22830)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
+**20 December 2026, UTC+8 · [build tested](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816)**. All ten checks below passed with synthetic input. For each row, the last column describes an observed result of an automated check. Human outcomes and live Discord acceptance have separate status below.
 
 ## A short independent check
+
+Choose **Quick guide → Start guided round** to practice in a separate copy. The [round test](../tests/browser/challenge.spec.ts) checks that tracing a different version cannot complete the exercise and that exiting preserves your earlier changes.
 
 Start with the [same repost](https://canon-cosmo-2026.vercel.app/), switch to Section B, and open the time and the room. One came from the instructor, the other from the teaching assistant. In **Teacher tools**, try a time of your own and post the original again. Now restore 14:00. Can you find two different messages behind the same time?
 
@@ -16,7 +18,7 @@ Open **Compare sections** and then **Check a saved pin**. The historical pin jus
 
 Open [Test the evidence](https://canon-cosmo-2026.vercel.app/proof) and press **Deliver D3**. Before it arrives, B’s time is withheld because the later D6 depends on D3. After it arrives, B’s current time is 14:00 from D6. Select any of the 30 delivery orders, then inspect **Notice checks**. **Run again** recomputes both groups locally. The JSON download includes the actual and expected results. These checks overlap with the automated suite. Do not add the totals together.
 
-| Designed regression set | [Before](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) | [After](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/47ffe845627351d365ee916899bbb495b7a22830) |
+| Designed regression set | [Before](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/35e730a9d0186500dec29f337f7a95783fcef65a) | [After](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816) |
 |---|---:|---:|
 | Correct field and value warnings on 12 qualifying posts | 12/12 | 12/12 |
 | False warnings on 24 controls | 11/24 | 0/24 |
@@ -53,24 +55,72 @@ The recorded run used Windows, Node 24.23.0, npm 11.21.3, PostgreSQL 18.7 and Ed
 | Command after `npm ci` | Result |
 |---|---|
 | `npm run typecheck` and `npm run build` | Passed |
-| `npm test` | [95/95](suite.json) across 14 files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
-| `npm run test:e2e` | [26/26](browser.json) on the local production build, a fresh public clone and the live deployment. Includes 320–1366 px layouts, keyboard focus, two tabs, no-network checks during edits, axe scans, both study clocks, private export review, the video player, both comparison panels and a rerun of all 66 browser checks. |
-| `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All six views, the 2:22 chapter and English captions worked without HTTP requests. |
+| `npm test` | [113/113](suite.json) across 16 files, using PGlite for the database tests. One property ran 250 generated cases with seed `20261220`. No failing generated input. |
+| `npm run test:e2e` | [31/31](browser.json) on the local production build, a fresh public clone and the live deployment. Includes 320–1440 px layouts, keyboard focus, two tabs, no-network checks during edits, axe scans, both study clocks, private export review, the guided round, both video players, the Discord receipt download, both comparison panels and a rerun of all 66 browser checks. |
+| `npm run offline` then `npm run test:offline` | [Offline check](../scripts/check-offline.mjs) at 390 and 1440 px with network access disabled. Changed B to 18:35, reposted, restored 14:00 and checked the two original sources. All seven views, the practice copy, both videos, the 2:22 chapter and all 32 English captions worked without HTTP requests. |
 | [Native PostgreSQL rerun](discord.md#local-verification) | 3/3, the same storage cases on a separate database engine. |
 | `npm run test:transport` | 21 local interactions plus signature rejection and PING. Four decisions persisted in PostgreSQL. Private deferrals, restoration and three saved-pin checks passed. [Full local timings](transport.json) |
 
-The anonymous [browser report](browser.json) and independent clone used [47ffe84](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/47ffe845627351d365ee916899bbb495b7a22830). The clean clone had no environment file. It passed installation, type checking, tests, a production build and both offline checks. The deployment was a direct upload. The 49 input files were compared with the public revision by content digest.
+The anonymous [browser report](browser.json) and independent clone used [e6110c8](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/tree/e6110c8e09836182093fa112a95eb2642b0fb816). The clean clone had no environment file. It passed installation, type checking, tests, a production build and both offline checks. The deployment was a direct upload. All 64 source file digests matched the public revision. All seven pages opened anonymously. Both MP4s returned the requested byte range, and all 12 media files matched Git. The public Discord endpoint returned 503 with the expected disabled message.
 
 The HTTP test starts a fresh production Next.js server on loopback. The home page is reachable before the first interaction. A fresh signing key and [simulated Discord REST](../tests/fixtures/discord-loopback.cjs) keep it isolated. Times below run from local POST initiation to initial response and to interception of the final edit. These are single-run observations, with no remote network or cloud cold start.
 
 | Interaction | Initial response | Final edit |
 |---|---:|---:|
-| First on this local server | 82 ms | 187 ms |
-| Three warm checks | 4 / 5 / 4 ms | 7 / 8 / 6 ms |
-| Membership lookup delayed 3.2 s | 6 ms | 3,219 ms |
-| Pin before return, after return, edited copy | 4 / 5 / 5 ms | 7 / 8 / 8 ms |
+| First on this local server | 75 ms | 123 ms |
+| Three warm checks | 5 / 4 / 4 ms | 7 / 6 / 7 ms |
+| Membership lookup delayed 3.2 s | 3 ms | 3,211 ms |
+| Pin before return, after return, edited copy | 4 / 4 / 4 ms | 8 / 5 / 6 ms |
 
-**Live Discord** remains unverified. No two-person privacy observation, live command recording, on-platform latency or authorized class write is claimed. The [setup and acceptance checklist](discord.md) separates these tasks. The public site has no course credentials.
+## A real Discord run
+
+[Step through eight screenshots](https://canon-cosmo-2026.vercel.app/lab) · [Redacted receipts](../src/demo/lab-results.json) · [Setup and repeat instructions](discord.md#live-checklist)
+
+A single tester changed roles in an isolated Discord server with synthetic posts and a real PostgreSQL ledger. The app used a local Gateway. The public sandbox has its own state and no course credentials. The screenshots and silent clip are crops of that test. The menu language follows the Discord client. Only the example notices and app replies are in English.
+
+| What to look for | Receipts (run.step) | What happened |
+|---|---|---|
+| Authority | 3.1–3.11 | Server ownership alone did not allow a student to publish. A teacher saved the original. A repeated click created no duplicate. A TA could change the room but could not include the time. |
+| Two reviews race | 3.12–3.17 | Two previews for the same B time named the same prior version. Confirming the first invalidated the other. One time change was saved. |
+| One forward | 3.18–3.19, 5.1 | A kept 14:00. B changed to 16:00. Both moved to B204. Blue links in the private reply led to different originals for time and room. |
+| Restore only B | 5.4–5.10 | The selected new teacher notice was unconfirmed until reviewed. Saving it moved B back to 14:00. The older pinned summary still gave 16:00. Its match count fell to 5 of 6. A cited Ref 1 and B cited Ref 4. |
+| Hold and ruling | 5.12–5.19 | A staff flag challenged 14:00 with 15:00. Losing the teacher role disabled a previously issued pin button. Only B’s time was held. The lead kept 14:00 and created Ref 6. |
+| Same pin after restart | 6.1, 7.1 | Before the manual edit all six values matched but Ref 4 was obsolete. After the edit the same pinned message matched all six values and all six references. |
+| Recheck | 8.1–8.4 | One forward followed by B → A → B. The two time links still identified the teacher and the lead separately. The tester opened the lead’s decision and the TA’s room source. |
+
+![Three checks on the same pinned message with synthetic notices in a private server](media/discord.png)
+
+**Two histories.** In the web example D6 is the teacher’s restoration. In this Discord run Ref 4 restores the time, Ref 5 opens the dispute and Ref 6 is the lead’s ruling. The live dispute used 14:00 against 15:00. Both 16:00 versus 15:00 outcomes in T6 above are automated scenarios. The improved ruling labels were tested in the browser and connector fixtures after the live run.
+
+### Timing and visibility
+
+The local Gateway measured from receiving a packet to Discord’s acknowledgement, then to the API response for the edited message. The 51 interactions included retries and denials. Eight were immediate forms and 43 were deferred messages. Only six decisions were committed. The [receipt calculations](../src/demo/lab.ts) use medians and a nearest-rank 95th percentile.
+
+| Group | Observed |
+|---|---|
+| Initial responses | 51/51 below 3 s. Median 709 ms, maximum 988 ms. |
+| Final replies without added delay | 41 replies. Median 1,487 ms, p95 2,289 ms. |
+| 3,500 ms injected pause | Initial 921 and 940 ms, final 5,223 and 5,402 ms. The latter followed a 340 s gap. |
+| Ephemeral delivery | 43/43 carried the private flag at both stages and matched the intended content. |
+| Channel comparison | In 9/9 checks the ordinary channel API could retrieve the selected message but returned unknown message for the private reply. Probes followed delivery and are excluded from timing. |
+
+This run excludes client rendering and hosting cold starts. There was no second observer, classroom pilot or independent latency sample. A channel lookup cannot establish what another person can see. The test program exports timing observations without an independent Discord attestation.
+
+## What does the extra check cost?
+
+[Offline route audit](../scripts/audit-paths.mjs) · [Every scripted path](paths.json) · [Human study plan](protocol.md)
+
+Run `npm run offline` followed by `node scripts/audit-paths.mjs`. This is a disconnected browser with the published answer key. It checks the two assignment orders against independently written expectations. The test intercepts copy operations in memory and discards practice data. No times or participant results are exported.
+
+| Task | Accurate pin | Same interface with Canon available |
+|---|---|---|
+| X · Find the source for B’s 15:00 | Accurate pin → Post 3 | Check repost → B → Post 3 |
+| Y · Find the source for A’s 09:00 | Accurate pin → Post 1 | Check repost → A → Post 1 |
+| U and V · Each set of three corrections | Four changed values and four changed references across the two-section pins. | The same changes appeared in all three summaries. Each required Preview, Confirm and Copy before pasting. |
+
+**The pin route won on button count.** With the correct post already known it took two activations versus three to reach it. Both routes also included entering the plan, locking it and submitting the source. The pin listed three numbered links. Canon placed the relevant one next to the time. Whether that reduces search or mistakes for a student is open.
+
+**Staff trade-off.** In each three-update set, the first correction changes two room entries, the second changes one start and the third restores that start with a fresh citation. All six generated summaries across both sets matched the independent expected text. That adds nine button activations per set and still requires pasting, updating and reviewing a pin. The scripted fill does not model typing, reading, setup, errors or recovery. Counts describe one route through the browser exercise. No time savings can be inferred.
 
 ## Same chat, same accurate pin
 

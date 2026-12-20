@@ -42,6 +42,14 @@ On the version before [20b4ca7](https://github.com/1690585071qwq-cmyk/canon-cosm
 
 The shared preview now rejects an explicit section conflict. The same review uncovered reference sharing between a caller and the ledger, extra private metadata inside internal comparison objects, ambiguous exam matches, changed payloads on retries and a conflicting ID that could become valid again on a second replay. [Six focused regressions](../tests/boundaries.test.ts) failed before this change and passed after it. Run `npx vitest run tests/boundaries.test.ts`. The Discord and web renderers already restricted displayed links. This regression additionally removes inaccessible quotes and author identifiers from the comparison data itself.
 
+## Keeping the same time hid a real ruling
+
+A lead could be asked to confirm a change from 14:00 to 14:00. In the private rehearsal, the unresolved alternative was 15:00. Showing the current time twice obscured the choice even though the decision would close a dispute.
+
+To reproduce the same ambiguity with the standalone fixture, choose **Conflicting notices**, flag the proposed 15:00 and preview a ruling that keeps 16:00. Before [eb71215](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/eb712159eed9d8ae16ea644cd567f95255478c9a), the plain before-and-after values did not communicate the rejected option. Both the web and Discord previews now use the same review of the candidate values and label the lead’s choice. [Both browser outcomes](../tests/browser/sandbox.spec.ts) and [Discord fixtures](../tests/discord.test.ts) passed. The earlier real Discord run exercised keeping 14:00. The revised preview wording still needs a live repeat.
+
+There was also a navigation gap. The old pin checker could say **New source** without showing the intervening time. [d796de4](https://github.com/1690585071qwq-cmyk/canon-cosmo-2026/commit/d796de42f2d235729a81adac29f735838adb57ee) lets the reader inspect the replacements directly in **Trace this change**. A [guided browser check](../tests/browser/challenge.spec.ts) follows 14:00 → 16:00 → 18:35 → 14:00 and checks the original sandbox again on exit.
+
 ## What remains open
 
-No real class was involved. The tests cannot establish that a student finds the right source faster or that staff keep the ledger current. An unselected message can be missed. The [live interaction checks](discord.md#live-checklist) require an installed app and a separate consenting observer for the private-response test.
+No real class was involved. The tests cannot establish that a student finds the right source faster or that staff keep the ledger current. An unselected message can be missed. The [private Discord run](discord.md#live-checklist) used one account in multiple roles. A consenting observer still needs to check visibility independently.

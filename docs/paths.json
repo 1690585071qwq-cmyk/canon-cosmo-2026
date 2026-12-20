@@ -1,0 +1,165 @@
+{
+  "scope": "Scripted offline interface paths with known answers. No participants, elapsed times, mistakes by people or estimates of human effort.",
+  "students": [
+    {
+      "task": "X",
+      "method": "pin",
+      "route": [
+        "Accurate pin",
+        "Post 3"
+      ],
+      "sourceLinkedOnTime": false
+    },
+    {
+      "task": "Y",
+      "method": "canon",
+      "route": [
+        "Check repost",
+        "A",
+        "Post 1"
+      ],
+      "sourceLinkedOnTime": true
+    },
+    {
+      "task": "X",
+      "method": "canon",
+      "route": [
+        "Check repost",
+        "B",
+        "Post 3"
+      ],
+      "sourceLinkedOnTime": true
+    },
+    {
+      "task": "Y",
+      "method": "pin",
+      "route": [
+        "Accurate pin",
+        "Post 1"
+      ],
+      "sourceLinkedOnTime": false
+    }
+  ],
+  "staff": [
+    {
+      "task": "U",
+      "method": "pin",
+      "steps": [
+        {
+          "valueChanges": 2,
+          "referenceChanges": 2,
+          "extraButtons": [],
+          "summaryMatched": null
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [],
+          "summaryMatched": null
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [],
+          "summaryMatched": null
+        }
+      ]
+    },
+    {
+      "task": "V",
+      "method": "canon",
+      "steps": [
+        {
+          "valueChanges": 2,
+          "referenceChanges": 2,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        }
+      ]
+    },
+    {
+      "task": "U",
+      "method": "canon",
+      "steps": [
+        {
+          "valueChanges": 2,
+          "referenceChanges": 2,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [
+            "Preview from original",
+            "Confirm update",
+            "Copy summary"
+          ],
+          "summaryMatched": true
+        }
+      ]
+    },
+    {
+      "task": "V",
+      "method": "pin",
+      "steps": [
+        {
+          "valueChanges": 2,
+          "referenceChanges": 2,
+          "extraButtons": [],
+          "summaryMatched": null
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [],
+          "summaryMatched": null
+        },
+        {
+          "valueChanges": 1,
+          "referenceChanges": 1,
+          "extraButtons": [],
+          "summaryMatched": null
+        }
+      ]
+    }
+  ]
+}

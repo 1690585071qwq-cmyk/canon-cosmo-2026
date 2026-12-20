@@ -1,8 +1,8 @@
 {
-  "revision": "47ffe845627351d365ee916899bbb495b7a22830",
-  "at": "2026-12-19T18:18:51.373000+00:00",
-  "passed": 95,
-  "total": 95,
+  "revision": "e6110c8e09836182093fa112a95eb2642b0fb816",
+  "at": "2026-12-20T08:11:55.634000+00:00",
+  "passed": 113,
+  "total": 113,
   "tests": {
     "boundaries.test.ts": [
       {
@@ -83,6 +83,10 @@
       },
       {
         "name": "T6 · rejects same-value, unsupported, old, pasted and third-party disputes",
+        "status": "passed"
+      },
+      {
+        "name": "T6 · dispute previews distinguish a new hold, keeping the old time, and adopting a candidate",
         "status": "passed"
       },
       {
@@ -226,6 +230,40 @@
         "status": "passed"
       }
     ],
+    "delivery.test.ts": [
+      {
+        "name": "requires a readable control before counting a missing private reply and treats errors as inconclusive",
+        "status": "passed"
+      },
+      {
+        "name": "accepts a private acknowledgement before reading, verifies the delivered reply, logs no identifiers",
+        "status": "passed"
+      },
+      {
+        "name": "verifies the original when the optional callback privacy field is absent",
+        "status": "passed"
+      },
+      {
+        "name": "blocks all course actions on a missing, public, conflicting or mismatched callback",
+        "status": "passed"
+      },
+      {
+        "name": "distinguishes a successful handler from a lost edit, different result or absent privacy flag",
+        "status": "passed"
+      },
+      {
+        "name": "acknowledges a slow read first and waits only for a designated read-only lab check",
+        "status": "passed"
+      },
+      {
+        "name": "keeps modal and out-of-scope responses separate from course results",
+        "status": "passed"
+      },
+      {
+        "name": "never reports the private service-failure message as a successful check",
+        "status": "passed"
+      }
+    ],
     "discord.test.ts": [
       {
         "name": "Discord · date and zone mismatches cannot become drafts or apparent corrections",
@@ -264,6 +302,14 @@
         "status": "passed"
       },
       {
+        "name": "Discord · a copyable pin rechecks the viewer and always reads the newest committed snapshot",
+        "status": "passed"
+      },
+      {
+        "name": "Discord · a TA sees field-specific instructions without creating a partial draft",
+        "status": "passed"
+      },
+      {
         "name": "Discord · an unsafe pin, unrelated section or invisible post cannot be saved",
         "status": "passed"
       }
@@ -286,7 +332,29 @@
         "status": "passed"
       }
     ],
+    "lab-report.test.ts": [
+      {
+        "name": "Lab evidence · every interaction reconciles to a form, a private reply or an explicit failure",
+        "status": "passed"
+      },
+      {
+        "name": "Lab evidence · reject personal text, unexpected keys, missing counts and sensitive input without echoing it",
+        "status": "passed"
+      },
+      {
+        "name": "Lab evidence · keep failures and empty runs while sorting concurrent replies by receipt number",
+        "status": "passed"
+      },
+      {
+        "name": "Lab evidence · the public data itself conforms to the limited export format",
+        "status": "passed"
+      }
+    ],
     "lab.test.ts": [
+      {
+        "name": "verifies registered message commands by type as well as name without touching other commands",
+        "status": "passed"
+      },
       {
         "name": "lab setup only accepts distinct, unmanaged display roles without extra permissions",
         "status": "passed"
@@ -335,6 +403,14 @@
     "pin.test.ts": [
       {
         "name": "a historically accurate pin can have six correct answers and one superseded reference",
+        "status": "passed"
+      },
+      {
+        "name": "a saved copy follows only the requested field through the intervening decisions",
+        "status": "passed"
+      },
+      {
+        "name": "a pin cannot show a held field as current or expose a section-only notice",
         "status": "passed"
       },
       {
