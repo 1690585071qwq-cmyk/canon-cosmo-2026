@@ -274,7 +274,7 @@ export function History({ state, close }: { state: State; close: () => void }) {
     </Modal>
   )
 }
-export function Guide({ close }: { close: () => void }) {
+export function Guide({ close, round }: { close: () => void; round: () => void }) {
   const items = [
     [
       ArrowRightLeft,
@@ -316,11 +316,17 @@ export function Guide({ close }: { close: () => void }) {
         ))}
       </div>
       <p className="sub">
-        <Info size={16} /> Synthetic notices only. Changes stay in this tab until reset or reload.
+        <Info size={16} /> The guided round uses a separate copy. Exit to resume your current example.
       </p>
       <footer>
-        <button className="btn primary" onClick={close}>
-          Try it
+        <a className="link roundStart" href="/lab">
+          Discord walkthrough
+        </a>
+        <button className="btn" onClick={close}>
+          Explore freely
+        </button>
+        <button className="btn primary" onClick={round}>
+          Start guided round
         </button>
       </footer>
     </Modal>

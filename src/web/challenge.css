@@ -1,0 +1,95 @@
+.roundPanel {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin: 0 0 24px;
+  border-radius: 16px;
+  background: #eef2ff;
+  border: 1px solid #cbd5f9;
+}
+.roundPanel:focus-visible {
+  outline-offset: 3px;
+}
+.roundLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: #2844c5;
+}
+.roundText h2 {
+  margin: 5px 0;
+}
+.roundText p {
+  color: #414f70;
+  font-size: 14px;
+}
+.roundControls {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.roundControls .link {
+  white-space: nowrap;
+  min-height: 40px;
+}
+.roundDone {
+  background: #e3f7f1;
+  border-color: #afdaca;
+}
+.roundDone .roundLabel {
+  color: #086145;
+}
+.roundPanel + .comparison {
+  scroll-margin-top: 12px;
+}
+.roundPanel button {
+  min-height: 42px;
+}
+@media (max-width: 860px) {
+  .roundPanel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+  .roundControls {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .roundPanel {
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .roundControls {
+    gap: 6px 14px;
+  }
+  .roundControls .btn {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+}
+.roundSourceActions {
+  display: flex;
+  gap: 6px 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.evidence .roundSourceActions .link {
+  margin-left: 0;
+  font-size: 13px;
+  min-height: 40px;
+}
+.roundStart {
+  margin-right: auto;
+  font-size: 14px;
+}

@@ -11,12 +11,14 @@ function PinEvidence({
   field,
   name,
   unchanged,
+  traced,
 }: {
   state: State
   count: number
   field: Key
   name: string
   unchanged: boolean
+  traced?: () => void
 }) {
   const [open, show] = useState(false)
   const id = useId()
@@ -30,7 +32,10 @@ function PinEvidence({
         aria-label={text + " for Section " + name}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => show(!open)}
+        onClick={() => {
+          if (!open) traced?.()
+          show(!open)
+        }}
       >
         {text} <ChevronDown aria-hidden="true" />
       </button>
@@ -77,11 +82,13 @@ export default function PinReview({
   close,
   current,
   initialText,
+  traced,
 }: {
   state: State
   close: () => void
   current: () => void
   initialText?: string
+  traced?: () => void
 }) {
   const revisions = state.log.map((r, i) => ({
     n: i + 1,
@@ -196,6 +203,14 @@ export default function PinReview({
                   field={row.key}
                   name={row.name}
                   unchanged={row.status === "current"}
+                  traced={
+                    row.key === "B.time" &&
+                    row.status === "newSource" &&
+                    result.matches === 6 &&
+                    result.count === split
+                      ? traced
+                      : undefined
+                  }
                 />
               </div>
             ))}

@@ -25,6 +25,7 @@ import PinReview from "./PinReview"
 import Compare from "./Compare"
 import Comparison, { type View } from "./Comparison"
 import Editor, { type Mode } from "./Editor"
+import { advance, Challenge, freshRound, nextPrompt, openedSource, type Round } from "./Challenge"
 
 type Dialog = Mode | "pin" | "saved" | "guide" | "history" | "compare" | "audit"
 type Branch = "missed" | "conflict"
@@ -33,7 +34,9 @@ const begin = (): View => ({ section: "A", state: initial(), source: M4 })
 export default function Sandbox() {
   const [main, setMain] = useState<View>(begin)
   const [other, setOther] = useState<View>()
-  const [branch, setBranch] = useState<Branch>()
+  const [scenario, setBranch] = useState<Branch>()
+  const [round, setRound] = useState<Round>()
+  const branch = round ? undefined : scenario
   const [modal, show] = useState<Dialog>()
   const [pastedPin, setPastedPin] = useState<string>()
   function audit(text?: string) {
@@ -41,13 +44,27 @@ export default function Sandbox() {
     show("audit")
   }
   const [serial, refresh] = useState(0)
-  const current = other ?? main
+  const current = round?.view ?? other ?? main
   const { state, section, source } = current
-  function update(next: Partial<View>) {
-    ;(other ? setOther : setMain)({ ...current, ...next })
+  function update(next: Partial<View>, repost = false) {
+    if (round) setRound(advance(round, next, repost))
+    else (other ? setOther : setMain)({ ...current, ...next })
     refresh((n) => n + 1)
   }
+  function toggleRound(active: boolean) {
+    setRound(active ? freshRound() : undefined)
+    show(undefined)
+    refresh((n) => n + 1)
+    start()
+  }
+  function forward(forB = false) {
+    update(
+      { source: { ...M4, id: "Repost " + serial }, section: forB ? "B" : section, override: undefined },
+      true,
+    )
+  }
   function reset() {
+    if (round) return toggleRound(true)
     setMain(begin())
     setOther(undefined)
     setBranch(undefined)
@@ -91,17 +108,23 @@ export default function Sandbox() {
             </span>
           </div>
           <nav>
+            {!round && (
+              <button
+                className="quiet guideButton"
+                aria-label="Quick guide · One-minute challenge"
+                onClick={() => show("guide")}
+              >
+                <CircleHelp />
+                <span>Quick guide</span>
+              </button>
+            )}
             <button
-              className="quiet guideButton"
-              aria-label="Quick guide · One-minute challenge"
-              onClick={() => show("guide")}
+              className="quiet"
+              aria-label={round ? "Restart guided round" : "Reset demo"}
+              onClick={reset}
             >
-              <CircleHelp />
-              <span>Quick guide</span>
-            </button>
-            <button className="quiet" aria-label="Reset demo" onClick={reset}>
               <RotateCcw />
-              <span>Reset</span>
+              <span>{round ? "Restart" : "Reset"}</span>
             </button>
             <button className="btn primary tools" onClick={() => show("publish")}>
               <GraduationCap />
@@ -158,6 +181,18 @@ export default function Sandbox() {
             </div>
           </div>
         </div>
+        {round && (
+          <Challenge
+            round={round}
+            update={update}
+            tools={() => show("publish")}
+            pin={() => audit()}
+            compare={() => show("compare")}
+            exit={() => toggleRound(false)}
+            restart={() => toggleRound(true)}
+            repost={() => forward(true)}
+          />
+        )}
         {branch && (
           <section className="branch">
             <div>
@@ -225,9 +260,10 @@ export default function Sandbox() {
           view={current}
           edit={() => show("check")}
           history={() => show("history")}
-          repost={() => update({ source: { ...M4, id: "Repost " + serial }, override: undefined })}
+          repost={() => forward()}
+          opened={round ? (f) => setRound(openedSource(round, f)) : undefined}
         />
-        {!branch && (
+        {!branch && !round && (
           <section className="examples">
             <div className="exampleHead">
               <h2>Try another scenario</h2>
@@ -282,7 +318,7 @@ export default function Sandbox() {
             </div>
           </section>
         )}
-        {branch && pinActions}
+        {(branch || round) && pinActions}
       </main>
       <footer className="wrap foot">
         <span>Canon · Cosmo Hacks 2026</span>
@@ -310,11 +346,21 @@ export default function Sandbox() {
       {modal === "compare" ? (
         <Compare view={current} close={close} edit={() => show("publish")} audit={() => audit()} />
       ) : modal === "audit" ? (
-        <PinReview state={state} close={close} current={() => show("pin")} initialText={pastedPin} />
+        <PinReview
+          state={state}
+          close={close}
+          current={() => show("pin")}
+          initialText={pastedPin}
+          traced={
+            round && nextPrompt(round) === "pin"
+              ? () => setRound({ ...round, trace: time.current!.record.id })
+              : undefined
+          }
+        />
       ) : modal === "history" ? (
         <History state={state} close={close} />
       ) : modal === "guide" ? (
-        <Guide close={close} />
+        <Guide close={close} round={() => toggleRound(true)} />
       ) : modal === "saved" || modal === "pin" ? (
         <Summary state={state} close={close} audit={() => audit()} success={modal === "saved"} />
       ) : modal ? (

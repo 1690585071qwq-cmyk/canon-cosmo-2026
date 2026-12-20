@@ -4,7 +4,11 @@ private/
 .codex-attachments/
 .git/
 docs/
-tests/
+tests/*
+!tests/fixtures/
+tests/fixtures/*
+!tests/fixtures/expected.ts
+!tests/fixtures/notices.ts
 scripts/
 node_modules/
 .next/

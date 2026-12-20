@@ -111,11 +111,13 @@ export default function Comparison({
   edit,
   repost,
   history,
+  opened,
 }: {
   view: View
   edit: () => void
   repost: () => void
   history: () => void
+  opened?: (f: Field) => void
 }) {
   const { state, section, source, override } = view
   const [active, setActive] = useState<Field>()
@@ -130,6 +132,7 @@ export default function Comparison({
     }
     focus.current = document.activeElement as HTMLElement
     setActive(field)
+    opened?.(field)
     if (inline)
       requestAnimationFrame(() => {
         const target = document.getElementById("proof-" + field)
@@ -235,6 +238,7 @@ export default function Comparison({
           return (
             <div key={f} className={"source" + (expanded ? " expanded" : "")}>
               <button
+                id={"source-" + f}
                 data-testid={"source-" + f}
                 className="sourceBtn"
                 onClick={() => toggle(f)}
@@ -266,10 +270,25 @@ export default function Comparison({
                   {r.options.map((p) => (
                     <ProofText proof={p} key={p.record.id} section={section} />
                   ))}
-                  <button className="link" onClick={close}>
-                    <X />
-                    Close source
-                  </button>
+                  <div className={opened ? "roundSourceActions" : undefined}>
+                    {opened && (
+                      <button
+                        className="link"
+                        onClick={() => {
+                          setActive(undefined)
+                          const step = document.getElementById("round-action")
+                          step?.focus({ preventScroll: true })
+                          step?.scrollIntoView({ block: "center" })
+                        }}
+                      >
+                        Continue round <ArrowRight />
+                      </button>
+                    )}
+                    <button className="link" onClick={close}>
+                      <X />
+                      Close source
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
