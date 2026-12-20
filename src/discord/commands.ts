@@ -17,7 +17,15 @@ import {
   sourceId,
   selections,
 } from "../core/model"
-import { summary, check, visible, statusText, scopeNote, decisionLabel } from "../core/read"
+import {
+  summary,
+  check,
+  visible,
+  statusText,
+  scopeNote,
+  decisionLabel,
+  disputeReview,
+} from "../core/read"
 import { preview, RuleError, stale } from "../core/write"
 import { Ledger } from "../store/postgres"
 import { settings, identify, api, type Settings, type DiscordApi } from "./config"
@@ -383,8 +391,21 @@ export function handler(
         changes,
         reason: input.reason,
       })
-      const lines = p.items.map(
-        (x) =>
+      const lines = p.items.map((x) => {
+        if (p.intent !== "publish") {
+          const { rows, outcome } = disputeReview(state, x, p.intent)
+          return [
+            "**Section " +
+              x.key[0] +
+              " · " +
+              label[x.key.slice(2) as keyof Values] +
+              "** · v" +
+              x.expectedRevision,
+            ...rows.map((r) => r.kind + " · " + safe(r.value) + " (" + r.ref + ")"),
+            "**" + safe(outcome) + "**",
+          ].join("\n")
+        }
+        return (
           x.key +
           " · " +
           (x.old === null ? "Unset" : safe(display(x.old))) +
@@ -393,21 +414,21 @@ export function handler(
           " · v" +
           x.expectedRevision +
           (x.previous ? " · " + decisionLabel(state, x.previous) : "") +
-          (x.manual ? " · manual" : "") +
-          (x.open.length
-            ? " · closes " +
-              state.cells[x.key].disputes
-                .map(
-                  (d) => safe(display(d.entry.value)) + " (" + decisionLabel(state, d.record.id) + ")",
-                )
-                .join(", ")
-            : ""),
-      )
+          (x.manual ? " · manual" : "")
+        )
+      })
+      const review = { publish: "publish", flag: "discrepancy", resolve: "ruling" }[p.intent]
+      const effect = {
+        publish: "",
+        flag: "Students will see all options and a prompt to ask the course lead.",
+        resolve: "This ruling becomes the new source and closes every dispute shown.",
+      }[p.intent]
       const content = [
-        "**Review " + action + " · CS101 midterm · UTC+8**",
+        "**Review " + review + " · CS101 midterm · UTC+8**",
         previewText(m.content),
         ...lines,
-        previewText(p.reason),
+        p.reason ? "Reason · " + previewText(p.reason) : "",
+        effect,
         "Unlisted fields stay unchanged.",
       ]
         .filter(Boolean)
@@ -417,7 +438,15 @@ export function handler(
       await store.draft(p)
       return {
         content,
-        components: [row(button("Confirm " + action, ["save", action, i.id, "0", uid].join(":"), 3))],
+        components: [
+          row(
+            button(
+              "Confirm " + (p.intent === "flag" ? "hold" : review),
+              ["save", action, i.id, "0", uid].join(":"),
+              3,
+            ),
+          ),
+        ],
       }
     }
     if (i.type === 3 && step === "save") {

@@ -213,6 +213,37 @@ select:disabled {
 .change b {
   color: var(--blue);
 }
+.conflictReview dl {
+  margin: 10px 0;
+}
+.conflictReview dl div {
+  display: grid;
+  grid-template-columns: minmax(72px, 1.25fr) minmax(52px, 1fr) minmax(64px, 1.1fr);
+  gap: 6px;
+  margin: 0;
+  border-top: 1px solid #d9e0ed;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.conflictReview dd {
+  margin: 0;
+}
+.conflictReview dd:first-of-type {
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.conflictReview dd:last-child {
+  text-align: right;
+}
+.conflictReview b {
+  display: block;
+  font-size: 18px;
+}
+.conflictReview small {
+  display: block;
+  margin-top: 4px;
+}
 .notice {
   display: block;
   white-space: normal;

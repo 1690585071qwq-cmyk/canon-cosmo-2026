@@ -271,6 +271,10 @@ it.each(["15:00", "16:00"])(
       { section: "B", time: "15:00", reason: "Exam office conflict" },
       commands[2],
     )
+    expect(flag.content).toContain("Published · 16:00 (Ref 1)")
+    expect(flag.content).toContain("Candidate · 15:00 (This notice)")
+    expect(flag.content).toContain("Put this field on hold")
+    expect(flag.content).not.toContain("→")
     const held = await app.handle(click(button(flag), other))
     expect(held.content).toContain("on hold")
     expect(held.content).not.toContain("16:00")
@@ -280,7 +284,11 @@ it.each(["15:00", "16:00"])(
     const denied = await start(message("303", "Section B " + value), teacher, values, commands[3])
     expect(denied.content).toContain("permission")
     const grant = await start(message("304", "Section B " + value, leader), leader, values, commands[3])
-    expect(grant.content).toContain("closes 15:00")
+    expect(grant.content).toContain("Published · 16:00 (Ref 1)")
+    expect(grant.content).toContain("Candidate · 15:00 (Ref 2)")
+    expect(grant.content).toContain(value === "16:00" ? "Keep 16:00" : "Adopt 15:00")
+    expect(grant.content).toContain("new source")
+    expect(grant.content).not.toContain("→")
     const resolved = await app.handle(click(button(grant), leader))
     expect(resolved.content).toContain("Time " + value)
     expect(state().cells["B.time"].disputes).toEqual([])

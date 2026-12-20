@@ -12,6 +12,7 @@ import { resemblesPin } from "../core/pin"
 import { noticeConcern } from "../extract/context"
 import { clockPattern, extract, otherExam, same } from "../extract"
 import { preview, commit } from "../core/write"
+import { disputeReview } from "../core/read"
 import {
   type Section,
   type Field,
@@ -252,23 +253,47 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
             <Quote source={p.source} />
           </div>
         )}
-        {p.items.map((i) => (
-          <div className="change" key={i.key}>
-            <strong>
-              Section {i.key[0]} · {label[i.key.slice(2) as Field]}
-            </strong>
-            <div>
-              {i.old === null ? "Unset" : display(i.old)}
-              <ArrowRight />
-              <b>{display(i.value)}</b>
+        {p.items.map((i) => {
+          if (p.intent !== "publish") {
+            const { rows, outcome } = disputeReview(state, i, p.intent)
+            return (
+              <div className="change conflictReview" key={i.key}>
+                <strong>
+                  Section {i.key[0]} · {label[i.key.slice(2) as Field]} · v{i.expectedRevision}
+                </strong>
+                <dl>
+                  {rows.map((r) => (
+                    <div key={r.ref}>
+                      <dt>{r.kind}</dt>
+                      <dd>{r.value}</dd>
+                      <dd>{r.ref}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <b>{outcome}</b>
+                {resolve && (
+                  <small>This ruling becomes the new source and closes every dispute shown.</small>
+                )}
+              </div>
+            )
+          }
+          return (
+            <div className="change" key={i.key}>
+              <strong>
+                Section {i.key[0]} · {label[i.key.slice(2) as Field]}
+              </strong>
+              <div>
+                {i.old === null ? "Unset" : display(i.old)}
+                <ArrowRight />
+                <b>{display(i.value)}</b>
+              </div>
+              <small>
+                {i.previous ? "Replaces " + i.previous : "First decision"} · v{i.expectedRevision}{" "}
+                {i.manual ? "· Manually confirmed" : "· From original"}
+              </small>
             </div>
-            <small>
-              {flag ? "Against" : "Replaces"} {i.previous ?? "no prior decision"} · v{i.expectedRevision}{" "}
-              {i.manual ? "· Manually confirmed" : "· From original"}
-              {i.open.length ? " · Closes " + i.open.join(", ") : ""}
-            </small>
-          </div>
-        ))}
+          )
+        })}
         {p.reason && <p>{p.reason}</p>}
         {p.intent === "publish" && p.items.length < selected.length * scope.length && (
           <p className="sub">
@@ -277,7 +302,7 @@ export default function Editor({ mode, view, close, compare, save, race, inspect
         )}
         <p className="sub">
           {flag
-            ? "This field will go on hold. The candidate will not replace the existing value."
+            ? "Students will see both options and a prompt to ask the course lead. Other fields stay unchanged."
             : scope.length === 1
               ? "Section " +
                 (scope[0] === "B" ? "A" : "B") +

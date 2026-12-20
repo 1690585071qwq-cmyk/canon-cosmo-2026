@@ -1,7 +1,7 @@
 import { it, expect } from "vitest"
 import * as fc from "fast-check"
 import { extract, similarity } from "../src/extract"
-import { check, summary } from "../src/core/read"
+import { check, summary, disputeReview } from "../src/core/read"
 import { preview, commit, stale } from "../src/core/write"
 import { replay, snapshot } from "../src/core/replay"
 import {
@@ -185,6 +185,32 @@ it("T6 · rejects same-value, unsupported, old, pasted and third-party disputes"
   ])
     expect(() => recordPost(s, { ...S1, ...invalid }, "c", "flag", "reason")).toThrow()
   expect(() => draft(s, "c", teacher, { time: "15:00" }, "flag", S1)).toThrow()
+})
+it("T6 · dispute previews distinguish a new hold, keeping the old time, and adopting a candidate", () => {
+  const start = initial()
+  const proposal = draft(start, "C1", second, { time: "15:00" }, "flag", S1)
+  expect(disputeReview(start, proposal.items[0], "flag")).toEqual({
+    rows: [
+      { kind: "Published", value: "16:00", ref: "D3" },
+      { kind: "Candidate", value: "15:00", ref: "This notice" },
+    ],
+    outcome: "Put this field on hold",
+  })
+  const held = commit(start, proposal, second, now)
+  const keep = draft(held, "R1", lead, { time: "16:00" }, "resolve")
+  const extra = recordPost(held, N1, "C2", "flag", "second opinion")
+  const early = disputeReview(extra, keep.items[0], "resolve")
+  expect(early.rows.map((r) => r.ref)).toEqual(["D3", "C1"])
+  expect(early.outcome).toBe("Keep 16:00")
+  expect(() => commit(extra, keep, lead, now)).toThrow(stale)
+  const adopt = draft(extra, "R2", lead, { time: "15:30" }, "resolve")
+  const latest = disputeReview(extra, adopt.items[0], "resolve")
+  expect(latest.rows.map((r) => [r.value, r.ref])).toEqual([
+    ["16:00", "D3"],
+    ["15:00", "C1"],
+    ["15:30", "C2"],
+  ])
+  expect(latest.outcome).toBe("Adopt 15:30")
 })
 it("T7 · retries, message edits, racing writers and stale resolution previews", () => {
   const s = initial()

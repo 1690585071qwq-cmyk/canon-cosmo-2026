@@ -11,6 +11,7 @@ import {
   fields,
   label,
   type Field,
+  type Item,
   type Proof,
   type Section,
   type Source,
@@ -137,6 +138,27 @@ export function decisionLabel(state: State, recordId: string) {
     ? recordId
     : "Ref " + (state.log.findIndex((r) => r.id === recordId) + 1)
 }
+
+// Use the references captured by this preview. A later challenge must not
+// silently change the scope of a ruling which is already on screen.
+export function disputeReview(state: State, item: Item, action: "flag" | "resolve") {
+  if (item.old === null || !item.previous) throw Error("Missing the prior decision.")
+  const rows = [
+    { kind: "Published", value: display(item.old), ref: decisionLabel(state, item.previous) },
+    ...item.open.map((id) => {
+      const entry = state.log.find((r) => r.id === id)?.entries.find((e) => e.key === item.key)
+      if (!entry) throw Error("Missing a disputed value.")
+      return { kind: "Candidate", value: display(entry.value), ref: decisionLabel(state, id) }
+    }),
+  ]
+  if (action === "flag") rows.push({ kind: "Candidate", value: display(item.value), ref: "This notice" })
+  const outcome =
+    action === "flag"
+      ? "Put this field on hold"
+      : (item.value === item.old ? "Keep " : "Adopt ") + display(item.value)
+  return { rows, outcome }
+}
+
 export function summary(state: State, at: string, targets: readonly Section[] = sections) {
   const { course } = state
   const lines = [course.label + " · " + course.date + " · UTC+8"]
