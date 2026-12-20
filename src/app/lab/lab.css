@@ -163,6 +163,36 @@
 .labActions b {
   font-size: 14px;
 }
+.labClip {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  padding: 28px;
+  gap: 26px;
+  align-items: center;
+}
+.labClip h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  margin: 8px 0;
+}
+.labClip .eyebrow {
+  margin: 0;
+}
+.labClip p {
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.labClip small {
+  line-height: 1.55;
+  display: block;
+}
+.labClip video {
+  width: 100%;
+  height: auto;
+  background: #202032;
+  border-radius: 12px;
+  display: block;
+}
 .labData {
   padding: 30px;
 }
@@ -261,6 +291,11 @@
   width: 16px;
 }
 @media (max-width: 860px) {
+  .labClip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
   .labWalk {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -317,6 +352,7 @@
     margin: 16px 0;
   }
   .labSteps,
+  .labClip,
   .labData,
   .labStory {
     padding: 15px;

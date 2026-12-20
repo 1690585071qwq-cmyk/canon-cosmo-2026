@@ -9,6 +9,7 @@ const asData = async (file, mime) =>
 const icon = await asData("src/app/icon.svg", "image/svg+xml")
 const captions = await asData("public/captions.vtt", "text/vtt")
 const cover = await asData("public/cover.jpg", "image/jpeg")
+const sectionSwitch = await asData("public/lab/switch.mp4", "video/mp4")
 const labAssets = new Map()
 for (const name of [
   "student-stage",
@@ -84,6 +85,7 @@ const result = await build({
               return 'href="' + routes[url] + '"'
             })
             .replace('poster="/cover.jpg"', 'poster="' + cover + '"')
+            .replace('src="/lab/switch.mp4"', 'src="' + sectionSwitch + '"')
             .replace('src="/canon.mp4"', 'src="canon.mp4"')
             .replace('src="/captions.vtt"', 'src="' + captions + '"')
           return { contents, loader: "tsx", resolveDir: path.dirname(file) }

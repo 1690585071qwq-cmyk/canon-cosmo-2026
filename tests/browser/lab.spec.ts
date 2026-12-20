@@ -40,6 +40,22 @@ test("Discord test · eight redacted steps, role labels and a complete receipt d
   expect(data).not.toMatch(/\d{15}|https?:|token|author_id|guild_id|@/i)
 })
 
+test("Discord test · the silent section switch plays and supports seeking after the ruling", async ({
+  page,
+}) => {
+  await page.goto("/lab")
+  const clip = page.locator(".labClip video")
+  await expect(clip).toHaveAccessibleDescription(/A links to the teacher.+B links to the course lead/)
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(9.42, 1)
+  await clip.evaluate(async (v: HTMLVideoElement) => {
+    if (!v.muted || v.autoplay || !v.controls) throw Error("The viewer must control playback")
+    v.currentTime = 7.8
+    await v.play()
+  })
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(8)
+  await clip.evaluate((v: HTMLVideoElement) => v.pause())
+})
+
 test("Discord test · narrow screens, switch by keyboard, no missing images or inaccessible controls", async ({
   page,
 }) => {
@@ -63,7 +79,7 @@ test("Discord test · narrow screens, switch by keyboard, no missing images or i
       [
         document.documentElement,
         ...document.querySelectorAll(
-          ".labPage,.labStory,.labSteps,.labWalk,.labData,.labFilter,.labStats,.labStory figure",
+          ".labPage,.labStory,.labSteps,.labWalk,.labClip,.labData,.labFilter,.labStats,.labStory figure",
         ),
       ]
         .filter((el) => el.scrollWidth > el.clientWidth + 1)

@@ -6,7 +6,7 @@ import "./video.css"
 const chapters = [
   [0, "College / University Division"],
   [6, "One repost, two sections"],
-  [28, "Open the evidence"],
+  [28, "Check a forward in Discord"],
   [56, "Restore the original time"],
   [84, "Missed updates and disputes"],
   [112, "The accurate pin comparison"],

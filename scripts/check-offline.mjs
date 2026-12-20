@@ -83,7 +83,12 @@ try {
       await p.waitForFunction(() => document.querySelector(".labStory img")?.naturalWidth === 620)
     }
     await expect(p.locator(".receiptHeading")).toContainText("Six answers and six sources agree")
-    await link("Sandbox")
+    await p.waitForFunction(() => document.querySelector(".labClip video")?.duration > 9)
+    await p.locator(".labClip video").evaluate(async (v) => {
+      v.currentTime = 7.9
+      await v.play()
+    })
+    await p.waitForFunction(() => document.querySelector(".labClip video")?.currentTime > 8.1)
     await link("Watch demo")
     await layout("Does this repost still apply to me?")
     await p.waitForFunction(() => document.querySelector("video")?.duration === 160)
@@ -94,7 +99,7 @@ try {
     await p.getByRole("button", { name: /Try a new time/ }).click()
     await p.waitForFunction(() => {
       const v = document.querySelector("video")
-      return v.currentTime > 142.1 && v.textTracks[0].cues?.length > 0
+      return v.currentTime > 142.1 && v.textTracks[0].cues?.length === 32
     })
     await link("Try the sandbox")
     await link("Study lab")
@@ -113,7 +118,7 @@ try {
     await ctx.close()
     console.log(
       width +
-        " px · offline challenge, provenance, checks, 7 views, video seek, captions, zero network requests",
+        " px · offline challenge, provenance, checks, 7 views, 2 videos, 32 captions, zero network requests",
     )
   }
 } finally {

@@ -1,94 +1,97 @@
 WEBVTT
 
-00:00.350 --> 00:03.867
+00:00.350 --> 00:04.529
 College / University Division. This is Canon.
 
-00:06.100 --> 00:09.831
-One repost, two sections. When should you arrive?
+00:06.100 --> 00:10.407
+A classmate reposts this. When is your exam?
 
-00:11.000 --> 00:14.325
-For Section A, it’s still two in the afternoon.
+00:11.000 --> 00:13.771
+Section A still starts at two.
 
-00:16.000 --> 00:18.500
-For Section B, it’s four.
+00:15.750 --> 00:18.307
+Section B starts at four.
 
-00:19.200 --> 00:22.035
-Neither class meets in Hall A anymore.
+00:19.100 --> 00:22.191
+Both moved to room B204.
 
-00:23.250 --> 00:27.045
-Both can still bring one A4 sheet to the exam.
+00:23.250 --> 00:26.191
+You can still bring one A4 sheet.
 
-00:28.400 --> 00:32.365
-A well-maintained pin already gives you the right answer.
+00:28.300 --> 00:31.263
+A good pin already tells you that.
 
-00:33.100 --> 00:35.977
-But a classmate just shared the old notice.
+00:33.080 --> 00:37.067
+What about the repost? Right-click in Discord.
 
-00:37.500 --> 00:42.276
-In the web sandbox, select the time to see the teacher’s exact words.
+00:37.400 --> 00:40.491
+Canon replies privately with links.
 
-00:44.300 --> 00:48.543
-The room change has its own source, from the teaching assistant.
+00:41.100 --> 00:43.615
+The teacher changed the time.
 
-00:50.100 --> 00:55.303
-A rumor about five o’clock stays unverified. It changes nothing.
+00:44.650 --> 00:47.762
+The teaching assistant changed the room.
 
-00:56.250 --> 00:59.426
-Now the teacher moves Section B back to two.
+00:50.050 --> 00:53.375
+A five o’clock rumor changes nothing.
 
-01:01.250 --> 01:06.133
-The preview replaces just one version, for one field in one section.
+00:56.250 --> 00:59.511
+Now the teacher moves B back to two.
 
-01:06.500 --> 01:11.383
-Confirm it, then copy the summary. Updating the pin is still manual.
+01:00.650 --> 01:03.271
+Only one field changes.
 
-01:13.200 --> 01:17.848
-The times match again. Section A links to the original notice.
+01:04.200 --> 01:07.035
+Updating the pin is still manual.
 
-01:18.550 --> 01:23.561
-All six answers match. Only Section B’s time needs a new source.
+01:09.050 --> 01:12.653
+Until then, only five answers match.
 
-01:24.200 --> 01:28.656
-Canon checks the selected post. It can’t see unread updates.
+01:13.500 --> 01:16.975
+Same time again. Different evidence.
 
-01:29.600 --> 01:32.947
-This newer teacher post still needs confirmation.
+01:18.250 --> 01:23.069
+Even six correct answers can hide an outdated source.
 
-01:34.100 --> 01:38.492
-In a separate example, a teacher flags conflicting notices.
+01:24.200 --> 01:27.717
+Canon only checks messages you select.
 
-01:39.450 --> 01:42.285
-Only the disputed time goes on hold.
+01:29.350 --> 01:32.825
+Newer notices still need confirmation.
 
-01:44.150 --> 01:51.230
-TypeScript tracks each field’s history. All thirty
-arrival orders preserved answers and sources.
+01:34.100 --> 01:37.937
+A conflict pauses just the disputed time.
 
-01:52.200 --> 01:55.483
-Does checking the repost actually help students?
+01:38.600 --> 01:42.651
+The lead keeps two o’clock. That’s a new decision.
 
-01:57.000 --> 02:02.245
-Here’s the same question, with the same
-chat, the same pin, and the same search.
+01:44.100 --> 01:49.601
+TypeScript tracks revisions. All thirty replay orders matched.
 
-02:03.750 --> 02:09.465
-Both show the plan. Canon also links each detail on the repost to its source.
+01:52.250 --> 01:54.750
+Does that help students?
 
-02:10.200 --> 02:14.123
-The exercise locks the plan before asking for proof.
+01:57.000 --> 02:01.733
+The same chat, pin and search are available either way.
 
-02:15.500 --> 02:21.044
-This is a walkthrough. Student outcomes and
-maintenance time haven’t been measured yet.
+02:03.750 --> 02:08.206
+Canon adds links from the repost to each decision.
 
-02:22.200 --> 02:25.525
+02:10.200 --> 02:13.781
+Lock the plan first. Then find proof.
+
+02:15.500 --> 02:20.724
+This walkthrough doesn’t measure student outcomes or staff workload.
+
+02:22.200 --> 02:26.123
 Try it yourself. Change Section B’s time.
 
-02:26.700 --> 02:30.388
-Repost the original notice, then switch sections.
+02:26.600 --> 02:30.395
+Repost the original, then switch sections.
 
-02:31.100 --> 02:33.600
+02:31.000 --> 02:33.899
 Which message backs each answer?
 
-02:35.100 --> 02:38.063
+02:35.000 --> 02:38.539
 No login or API key needed.

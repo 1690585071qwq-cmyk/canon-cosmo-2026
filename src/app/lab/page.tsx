@@ -378,6 +378,30 @@ export default function Lab() {
         channel. These cropped captures show the replies at each step.
       </p>
       <Walkthrough />
+      <section className="labClip panel" aria-labelledby="switch-heading">
+        <div>
+          <div className="eyebrow">Receipts 8.2 to 8.4 · Silent clip</div>
+          <h2 id="switch-heading">Watch the source change</h2>
+          <p id="switch-summary">
+            After the ruling, the tester switches from B to A and back. Both show 14:00. A links to the
+            teacher’s original notice. B links to the course lead’s decision.
+          </p>
+          <small>
+            Sampled screen captures with a shorter pause between actions. See the API timings below.
+          </small>
+        </div>
+        <video
+          aria-label="Discord section switch after the ruling"
+          aria-describedby="switch-summary"
+          controls
+          playsInline
+          muted
+          preload="metadata"
+          width="620"
+          height="314"
+          src="/lab/switch.mp4"
+        />
+      </section>
       <ReceiptBook />
       <footer className="foot">
         <span>Canon · Class Repost Check</span>
