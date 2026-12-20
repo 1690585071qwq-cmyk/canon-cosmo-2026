@@ -9,7 +9,22 @@ const asData = async (file, mime) =>
 const icon = await asData("src/app/icon.svg", "image/svg+xml")
 const captions = await asData("public/captions.vtt", "text/vtt")
 const cover = await asData("public/cover.jpg", "image/jpeg")
+const labAssets = new Map()
+for (const name of [
+  "student-stage",
+  "m6-review",
+  "restored-result",
+  "old-pin",
+  "hold",
+  "decided",
+  "pin-source",
+  "pin-latest",
+]) {
+  const asset = "/lab/" + name + ".webp"
+  labAssets.set(asset, await asData("public" + asset, "image/webp"))
+}
 const routes = {
+  "/lab": "#lab",
   "/": "#sandbox",
   "/study": "#study",
   "/study/review": "#review",
@@ -27,11 +42,12 @@ const client = [
   'import Sandbox from "./src/app/page"',
   'import Proof from "./src/app/proof/page"',
   'import Film from "./src/app/demo/page"',
+  'import Lab from "./src/app/lab/page"',
   'import Study from "./src/app/study/page"',
   'import Maintain from "./src/app/study/maintain/page"',
   'import Review from "./src/app/study/review/page"',
   'const root = createRoot(document.getElementById("app"))',
-  'const pages = new Map([["#demo",Film],["#proof",Proof],["#study",Study],["#maintain",Maintain],["#review",Review]])',
+  'const pages = new Map([["#lab",Lab],["#demo",Film],["#proof",Proof],["#study",Study],["#maintain",Maintain],["#review",Review]])',
   "function openPage(){ const Page=pages.get(location.hash)||Sandbox; root.render(<Page/>); window.scrollTo(0,0) }",
   'window.addEventListener("hashchange",openPage)',
   "openPage()",
@@ -58,6 +74,11 @@ const result = await build({
         b.onLoad({ filter: /\.tsx$/ }, async ({ path: file }) => {
           const original = await readFile(file, "utf8")
           const contents = original
+            .replace(/"\/lab\/[\w-]+\.webp"/g, (path) => {
+              const data = labAssets.get(path.slice(1, -1))
+              if (!data) throw Error("Unlisted capture")
+              return JSON.stringify(data)
+            })
             .replace(/href="(\/[^"]*)"/g, (_, url) => {
               if (!Object.hasOwn(routes, url)) throw Error("Unmapped offline route " + url)
               return 'href="' + routes[url] + '"'

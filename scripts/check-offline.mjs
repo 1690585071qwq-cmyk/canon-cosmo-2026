@@ -76,6 +76,13 @@ try {
     await expect(p.locator(".runStatus")).toContainText("All six fields")
     await button("Run again")
     await expect(p.locator(".runSummary")).toContainText("Run 2 · 66 of 66")
+    await link("Discord test")
+    await layout("One repost, six decisions")
+    for (let i = 0; i < 8; i++) {
+      if (i > 0) await button("Next")
+      await p.waitForFunction(() => document.querySelector(".labStory img")?.naturalWidth === 620)
+    }
+    await expect(p.locator(".receiptHeading")).toContainText("Six answers and six sources agree")
     await link("Sandbox")
     await link("Watch demo")
     await layout("Does this repost still apply to me?")
@@ -106,7 +113,7 @@ try {
     await ctx.close()
     console.log(
       width +
-        " px · offline challenge, provenance, checks, 6 views, video seek, captions, zero network requests",
+        " px · offline challenge, provenance, checks, 7 views, video seek, captions, zero network requests",
     )
   }
 } finally {

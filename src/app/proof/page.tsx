@@ -250,6 +250,9 @@ export default function ProofPage() {
           sandbox. All inputs are synthetic.
         </p>
         <div>
+          <a href="/lab" className="btn">
+            Discord test <ArrowRight />
+          </a>
           <button className="btn" onClick={() => download(run)}>
             <Download />
             JSON

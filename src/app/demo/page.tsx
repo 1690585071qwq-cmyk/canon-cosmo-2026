@@ -68,7 +68,7 @@ export default function Demo() {
       </div>
       <div className="videoLinks">
         <span>
-          <PlayCircle /> 2 min 40 s · Web sandbox · Synthetic examples
+          <PlayCircle /> 2 min 40 s · Web and Discord · Synthetic notices
         </span>
         <a href="/canon.mp4" download>
           <Download />
@@ -76,14 +76,15 @@ export default function Demo() {
         </a>
         <a href="/captions.vtt">English captions</a>
         <a href="/proof">Run checks</a>
+        <a href="/lab">Discord test</a>
         <a href={repo + "/blob/main/docs/evidence.md"}>
           Evidence
           <ArrowUpRight />
         </a>
       </div>
       <p className="sub">
-        Recorded web interactions with synthetic English narration. The comparison is a walkthrough.
-        Student outcomes, maintenance costs and live Discord behavior remain unmeasured.
+        Web sandbox and cropped Discord captures with synthetic English narration. One tester switched
+        roles. The comparison is a walkthrough. Student outcomes and maintenance time remain unmeasured.
       </p>
     </main>
   )

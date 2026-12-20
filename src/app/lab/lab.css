@@ -1,0 +1,347 @@
+.labPage {
+  max-width: 1032px;
+  padding: 8px 0 28px;
+  overflow-wrap: anywhere;
+}
+.labPage .eyebrow {
+  margin-top: 25px;
+}
+.labPage h1 {
+  font: 550 clamp(43px, 6vw, 68px)/1.03 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 14px 0 10px;
+}
+.labPage p,
+.labPage small {
+  color: #505d77;
+}
+.labIntro {
+  font-size: 17px;
+  max-width: 700px;
+  line-height: 1.55;
+}
+.labWalk,
+.labData {
+  margin: 28px 0;
+  overflow: hidden;
+}
+.labWalk {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.45fr) 1fr;
+  align-items: stretch;
+}
+.labSteps {
+  padding: 30px 18px;
+  background: #f0f3fc;
+  border-right: 1px solid #e2e8fa;
+}
+.labSteps h2 {
+  padding: 0 12px;
+  margin: 0 0 19px;
+  font-size: 18px;
+}
+.labSteps > div {
+  display: grid;
+  gap: 6px;
+}
+.labSteps button {
+  border-radius: 11px;
+  padding: 13px 11px;
+  display: grid;
+  grid-template-columns: 26px 1fr 16px;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #43516a;
+  text-align: left;
+}
+.labSteps button:hover {
+  background: white;
+}
+.labSteps button span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.labSteps button svg {
+  opacity: 0;
+}
+.labSteps button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--blue);
+  box-shadow: 0 4px 8px #2d43c321;
+}
+.labSteps button[aria-pressed="true"] svg {
+  opacity: 1;
+}
+.labSteps label {
+  display: none;
+}
+.labStory {
+  min-width: 0;
+  padding: 28px;
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+}
+.receiptHeading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #2541d5;
+  font-size: 13px;
+  font-weight: 710;
+}
+.receiptHeading .link {
+  font-size: 13px;
+  padding: 5px 9px;
+  border: 1px solid #cad3ec;
+  border-radius: 8px;
+}
+.receiptHeading .link[aria-pressed="true"] {
+  background: #293ec4;
+  color: white;
+}
+.labStory figcaption {
+  width: 100%;
+  font-size: 16px;
+  padding: 12px;
+  color: #f3f5fa;
+  display: grid;
+  gap: 8px;
+  line-height: 1.47;
+}
+.labStory figcaption b {
+  font-size: 13px;
+  color: #aab9ff;
+}
+.receiptHeading h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(23px, 2.2vw, 28px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+}
+.receiptHeading p {
+  min-height: 4.5em;
+}
+.labStory figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: #1d1e28;
+  padding: 10px;
+  border-radius: 14px;
+  min-height: 300px;
+}
+.labStory img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 420px;
+  height: auto;
+  object-fit: contain;
+}
+.labActions,
+.labActions > div:last-child,
+.labFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.labActions,
+.labFilter {
+  justify-content: space-between;
+}
+.labPage small {
+  display: block;
+  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 450;
+}
+.labActions b {
+  font-size: 14px;
+}
+.labData {
+  padding: 30px;
+}
+.labData h2 {
+  font-size: 25px;
+}
+.labData h3 {
+  margin: 22px 0 4px;
+  font-size: 18px;
+}
+.labData p {
+  margin: 12px 0;
+  max-width: 84ch;
+  line-height: 1.65;
+}
+.labStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 20px 0 22px;
+  background: var(--canvas);
+  padding: 20px 24px;
+  border-radius: 14px;
+}
+.labStats div {
+  font-size: 15px;
+  font-weight: 630;
+}
+.labStats strong {
+  display: block;
+  color: #243dc9;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: 32px;
+  line-height: 1.15;
+  margin-bottom: 5px;
+}
+.labStats small {
+  margin-top: 3px;
+}
+.labData details {
+  margin-top: 20px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.labData summary {
+  font-weight: 650;
+  color: #2441ce;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.labFilter {
+  margin: 12px 0;
+}
+.labPage label,
+.labFilter {
+  font-size: 14px;
+  font-weight: 600;
+}
+.labPage select {
+  padding: 9px;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid #b8c4dc;
+  font-size: 14px;
+  max-width: 100%;
+}
+.labTable {
+  max-width: 100%;
+  max-height: 370px;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.labTable table {
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+}
+.labTable td,
+.labTable th {
+  padding: 10px;
+  border-bottom: 1px solid #e6eaf4;
+}
+.labTable thead {
+  position: sticky;
+  top: 0;
+  background: var(--tint);
+}
+.labTable svg {
+  color: var(--green);
+  width: 16px;
+}
+@media (max-width: 860px) {
+  .labWalk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .labSteps {
+    padding: 14px 20px;
+    border: none;
+  }
+  .labSteps h2,
+  .labSteps > div {
+    display: none;
+  }
+  .labSteps label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .labStory {
+    padding: 20px;
+    gap: 14px;
+  }
+  .labPage .eyebrow {
+    margin-top: 12px;
+  }
+  .receiptHeading p {
+    min-height: auto;
+  }
+  .labStats {
+    gap: 12px;
+    padding: 16px;
+  }
+  .labData {
+    padding: 20px;
+  }
+}
+@media (max-width: 620px) {
+  .labPage {
+    width: 92%;
+  }
+  .labPage h1 {
+    font-size: 39px;
+    margin-top: 10px;
+  }
+  .labPage .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.045em;
+  }
+  .labIntro {
+    font-size: 15px;
+  }
+  .labWalk,
+  .labData {
+    margin: 16px 0;
+  }
+  .labSteps,
+  .labData,
+  .labStory {
+    padding: 15px;
+  }
+  .labSteps select {
+    width: 100%;
+  }
+  .labStats {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .labStory figure {
+    min-height: 120px;
+    padding: 5px;
+  }
+  .labActions .btn {
+    padding: 10px 13px;
+  }
+  .labStory .labActions small {
+    font-size: 12px;
+  }
+  .labStory .labActions > div:last-child {
+    margin-left: auto;
+  }
+  .labStory p {
+    font-size: 14px;
+  }
+}
